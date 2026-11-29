@@ -1,4 +1,4 @@
-version=0.1.8
+version=0.1.9
 url=https://raw.githubusercontent.com/anthonyjay183-web/game-engine-builds/main/GameEngine.exe.b64
 encoding=base64
-sha256=ba2826fad9b091ff6d1e71fd7f81d36f0a6e2395245f67bbe05fd84c8c6ff9ec
+sha256=c2138f8b7e821b8e4507d2af3d037ed1b14d46702b57d2c4b1a89b1eb5c91f92
