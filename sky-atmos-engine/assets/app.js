@@ -5365,8 +5365,8 @@ if(hs.forEach((K,j)=>{let fe=m[j],ue=$e(fe,32);if(ue.length>0)window.__skyLoadMo
     vec3 foamCol = vec3(0.76, 0.81, 0.82);
     col = mix(col, foamCol, foam);
 
-    // Fog blends softly (note: refractedBed already has scene fog in distant areas, apply subtle fog boost on surface reflection)
-    float fogFactor = 1.0 - exp(-0.011 * 0.011 * vFogDepth * vFogDepth);
+    // Fog blends softly (matches scene FogExp2 aerial perspective)
+    float fogFactor = 1.0 - exp(-0.0095 * 0.0095 * vFogDepth * vFogDepth);
     col = mix(col, uFogColor, clamp(fogFactor * reflWeight, 0.0, 1.0));
 
     // Soft 4cm shoreline alpha feathering so water meets damp pebbles & mud smoothly
@@ -5441,7 +5441,7 @@ varying vec3 vCubeLocalNormal;
         0.72,
         52.0
       );
-      `)},{createBoxMesh(){let r=new Me(a,s.clone());return r.name="box",r.castShadow=!0,r.receiveShadow=!0,r},dispose(){a.dispose(),s.dispose(),i.map.dispose(),i.normalMap.dispose(),i.roughnessMap.dispose()}}}function iv(e,t,n,a){let i=Math.imul(e,374761393)^Math.imul(t,668265263)^Math.imul(n,2147483647)^Math.imul(a,1442695041);return i=Math.imul(i^i>>>13,1274126177),((i^i>>>16)>>>0)/4294967295}function av(e,t,n){let a=new Float32Array(t*t*t),i=new Float32Array(t*t*t),s=new Float32Array(t*t*t);for(let c=0;c<t;c++)for(let f=0;f<t;f++)for(let d=0;d<t;d++){let p=(c*t+f)*t+d;a[p]=d+iv(d,f,c,n),i[p]=f+iv(d,f,c,n+101),s[p]=c+iv(d,f,c,n+211)}let r=new Float32Array(e*e*e),u=t/e;for(let c=0;c<e;c++){let f=c*u,d=Math.floor(f);for(let p=0;p<e;p++){let h=p*u,g=Math.floor(h);for(let y=0;y<e;y++){let b=y*u,v=Math.floor(b),m=4;for(let x=-1;x<=1;x++){let _=((d+x)%t+t)%t,M=d+x-_;for(let w=-1;w<=1;w++){let E=((g+w)%t+t)%t,S=g+w-E;for(let T=-1;T<=1;T++){let L=((v+T)%t+t)%t,U=v+T-L,D=(_*t+E)*t+L,z=b-(a[D]+U),X=h-(i[D]+S),I=f-(s[D]+M),q=z*z+X*X+I*I;if(q<m)m=q}}}r[(c*e+p)*e+y]=Math.max(0,Math.min(1,1-Math.sqrt(m)*0.9))}}}return r}function VK(e,t,n){let a=t-1,i=new Float32Array(t*t*t);for(let u=0;u<t;u++)for(let c=0;c<t;c++)for(let f=0;f<t;f++)i[(u*t+c)*t+f]=iv(f&a,c&a,u&a,n);let s=new Float32Array(e*e*e),r=t/e;for(let u=0;u<e;u++){let c=u*r,f=Math.floor(c)&a,d=f+1&a,p=c-Math.floor(c),h=p*p*(3-2*p);for(let g=0;g<e;g++){let y=g*r,b=Math.floor(y)&a,v=b+1&a,m=y-Math.floor(y),x=m*m*(3-2*m);for(let _=0;_<e;_++){let M=_*r,w=Math.floor(M)&a,E=w+1&a,S=M-Math.floor(M),T=S*S*(3-2*S),L=i[(f*t+b)*t+w],U=i[(f*t+b)*t+E],D=i[(f*t+v)*t+w],z=i[(f*t+v)*t+E],X=i[(d*t+b)*t+w],I=i[(d*t+b)*t+E],q=i[(d*t+v)*t+w],Z=i[(d*t+v)*t+E],W=L+(U-L)*T,le=D+(z-D)*T,J=X+(I-X)*T,ie=q+(Z-q)*T,me=W+(le-W)*x,Ce=J+(ie-J)*x;s[(u*e+g)*e+_]=me+(Ce-me)*h}}}return s}function _re(){let n=VK(64,4,311),a=VK(64,8,521),i=av(64,4,17),s=av(64,8,53),r=av(64,12,97),u=av(64,16,149),c=196608,f=new Uint8Array(786432);for(let h=0;h<48;h++){let g=Math.min(63,Math.round(h/48*64));for(let y=0;y<64;y++)for(let b=0;b<64;b++){let v=(y*64+g)*64+b,m=(y*48+h)*64+b,x=n[v]*0.62+a[v]*0.38,_=i[v]*0.6+s[v]*0.28+r[v]*0.12,M=Math.max(0,Math.min(1,x*0.45+_*0.55+(x*_-0.26)*0.28)),w=d(i[v],s[v],r[v]),E=s[v]*0.28+r[v]*0.44+u[v]*0.28,S=m*4;f[S]=Math.round(M*255),f[S+1]=Math.round(w*255),f[S+2]=Math.round(E*255),f[S+3]=Math.round(x*255)}}function d(h,g,y){return Math.max(0,Math.min(1,h*0.22+g*0.52+y*0.26))}let p=new um(f,64,48,64);return p.format=ui,p.wrapS=ht,p.wrapT=ht,p.wrapR=ht,p.minFilter=It,p.magFilter=It,p.unpackAlignment=1,p.needsUpdate=!0,p}function Mre(){let t=new Uint8Array(1048576),n=vt(512,4,101),a=vt(512,8,211),i=vt(512,16,307),s=vt(512,32,401),r=vt(512,64,503);for(let c=0;c<262144;c++){let f=n[c]*0.3+a[c]*0.38+i[c]*0.22+s[c]*0.1,d=n[c]*0.48+a[c]*0.36+i[c]*0.16,p=a[c]*0.3+i[c]*0.36+s[c]*0.22+r[c]*0.12,h=i[c]*0.44+s[c]*0.34+r[c]*0.22,g=c*4;t[g]=Math.max(0,Math.min(255,Math.round(f*255))),t[g+1]=Math.max(0,Math.min(255,Math.round(d*255))),t[g+2]=Math.max(0,Math.min(255,Math.round(p*255))),t[g+3]=Math.max(0,Math.min(255,Math.round(h*255)))}let u=new Pn(t,512,512);return u.wrapS=ht,u.wrapT=ht,u.generateMipmaps=!0,u.minFilter=Xt,u.magFilter=It,u.needsUpdate=!0,u}var qK=124; /* terrain lookup spans exactly the authored 124m map */function bre(){let t=new Uint16Array(2359296),n=qK*0.5,a=qK/768,i=_x.toHalfFloat;for(let r=0;r<768;r++){let u=-n+(r+0.5)*a;for(let c=0;c<768;c++){let f=-n+(c+0.5)*a,d=ya(f,u),p=PK(f,u,d.heightAboveWater),h=(r*768+c)*4;t[h]=i(d.groundY),t[h+1]=i(d.heightAboveWater),t[h+2]=i(p),t[h+3]=i(1)}}let s=new Pn(t,768,768,ui,La);return s.wrapS=Vs,s.wrapT=Vs,s.minFilter=It,s.magFilter=It,s.generateMipmaps=!1,s.needsUpdate=!0,s}var Tre=`
+      `)},{createBoxMesh(){let r=new Me(a,s.clone());return r.name="box",r.castShadow=!0,r.receiveShadow=!0,r},dispose(){a.dispose(),s.dispose(),i.map.dispose(),i.normalMap.dispose(),i.roughnessMap.dispose()}}}function iv(e,t,n,a){let i=Math.imul(e,374761393)^Math.imul(t,668265263)^Math.imul(n,2147483647)^Math.imul(a,1442695041);return i=Math.imul(i^i>>>13,1274126177),((i^i>>>16)>>>0)/4294967295}function av(e,t,n){let a=new Float32Array(t*t*t),i=new Float32Array(t*t*t),s=new Float32Array(t*t*t);for(let c=0;c<t;c++)for(let f=0;f<t;f++)for(let d=0;d<t;d++){let p=(c*t+f)*t+d;a[p]=d+iv(d,f,c,n),i[p]=f+iv(d,f,c,n+101),s[p]=c+iv(d,f,c,n+211)}let r=new Float32Array(e*e*e),u=t/e;for(let c=0;c<e;c++){let f=c*u,d=Math.floor(f);for(let p=0;p<e;p++){let h=p*u,g=Math.floor(h);for(let y=0;y<e;y++){let b=y*u,v=Math.floor(b),m=4;for(let x=-1;x<=1;x++){let _=((d+x)%t+t)%t,M=d+x-_;for(let w=-1;w<=1;w++){let E=((g+w)%t+t)%t,S=g+w-E;for(let T=-1;T<=1;T++){let L=((v+T)%t+t)%t,U=v+T-L,D=(_*t+E)*t+L,z=b-(a[D]+U),X=h-(i[D]+S),I=f-(s[D]+M),q=z*z+X*X+I*I;if(q<m)m=q}}}r[(c*e+p)*e+y]=Math.max(0,Math.min(1,1-Math.sqrt(m)*0.9))}}}return r}function VK(e,t,n){let a=t-1,i=new Float32Array(t*t*t);for(let u=0;u<t;u++)for(let c=0;c<t;c++)for(let f=0;f<t;f++)i[(u*t+c)*t+f]=iv(f&a,c&a,u&a,n);let s=new Float32Array(e*e*e),r=t/e;for(let u=0;u<e;u++){let c=u*r,f=Math.floor(c)&a,d=f+1&a,p=c-Math.floor(c),h=p*p*(3-2*p);for(let g=0;g<e;g++){let y=g*r,b=Math.floor(y)&a,v=b+1&a,m=y-Math.floor(y),x=m*m*(3-2*m);for(let _=0;_<e;_++){let M=_*r,w=Math.floor(M)&a,E=w+1&a,S=M-Math.floor(M),T=S*S*(3-2*S),L=i[(f*t+b)*t+w],U=i[(f*t+b)*t+E],D=i[(f*t+v)*t+w],z=i[(f*t+v)*t+E],X=i[(d*t+b)*t+w],I=i[(d*t+b)*t+E],q=i[(d*t+v)*t+w],Z=i[(d*t+v)*t+E],W=L+(U-L)*T,le=D+(z-D)*T,J=X+(I-X)*T,ie=q+(Z-q)*T,me=W+(le-W)*x,Ce=J+(ie-J)*x;s[(u*e+g)*e+_]=me+(Ce-me)*h}}}return s}function _re(){let n=VK(64,4,311),a=VK(64,8,521),i=av(64,4,17),s=av(64,8,53),r=av(64,12,97),u=av(64,16,149),c=196608,f=new Uint8Array(786432);for(let h=0;h<48;h++){let g=Math.min(63,Math.round(h/48*64));for(let y=0;y<64;y++)for(let b=0;b<64;b++){let v=(y*64+g)*64+b,m=(y*48+h)*64+b,x=n[v]*0.62+a[v]*0.38,_=i[v]*0.55+s[v]*0.30+r[v]*0.15,M=Math.max(0,Math.min(1,x*0.36+_*0.64+(x*_-0.24)*0.36)),w=d(i[v],s[v],r[v]),uh=Math.pow(u[v],0.70),E=s[v]*0.16+r[v]*0.34+uh*0.50,S=m*4;f[S]=Math.round(M*255),f[S+1]=Math.round(w*255),f[S+2]=Math.round(E*255),f[S+3]=Math.round(x*255)}}function d(h,g,y){return Math.max(0,Math.min(1,h*0.18+g*0.48+y*0.34))}let p=new um(f,64,48,64);return p.format=ui,p.wrapS=ht,p.wrapT=ht,p.wrapR=ht,p.minFilter=It,p.magFilter=It,p.unpackAlignment=1,p.needsUpdate=!0,p}function Mre(){let t=new Uint8Array(1048576),n=vt(512,4,101),a=vt(512,8,211),i=vt(512,16,307),s=vt(512,32,401),r=vt(512,64,503);for(let c=0;c<262144;c++){let f=n[c]*0.3+a[c]*0.38+i[c]*0.22+s[c]*0.1,d=n[c]*0.48+a[c]*0.36+i[c]*0.16,p=a[c]*0.3+i[c]*0.36+s[c]*0.22+r[c]*0.12,h=i[c]*0.44+s[c]*0.34+r[c]*0.22,g=c*4;t[g]=Math.max(0,Math.min(255,Math.round(f*255))),t[g+1]=Math.max(0,Math.min(255,Math.round(d*255))),t[g+2]=Math.max(0,Math.min(255,Math.round(p*255))),t[g+3]=Math.max(0,Math.min(255,Math.round(h*255)))}let u=new Pn(t,512,512);return u.wrapS=ht,u.wrapT=ht,u.generateMipmaps=!0,u.minFilter=Xt,u.magFilter=It,u.needsUpdate=!0,u}function BNe(){let N=64,len=N*N,val=new Float32Array(len),hp=new Float32Array(len),idx=new Uint16Array(len);for(let i=0;i<len;i++){val[i]=iv(i&63,i>>6,7,991);idx[i]=i}for(let pass=0;pass<5;pass++){for(let y=0;y<N;y++){for(let x=0;x<N;x++){let sum=0;for(let dy=-2;dy<=2;dy++){let yy=(y+dy+N)&63,wy=dy===0?4:(Math.abs(dy)===1?2:1);for(let dx=-2;dx<=2;dx++){let xx=(x+dx+N)&63,wx=dx===0?4:(Math.abs(dx)===1?2:1);sum+=val[yy*N+xx]*wx*wy}}hp[y*N+x]=val[y*N+x]-sum/100}}idx.sort((a,b)=>hp[a]-hp[b]);for(let r=0;r<len;r++)val[idx[r]]=r/(len-1)}let data=new Uint8Array(len*4);for(let i=0;i<len;i++){let x=i&63,y=i>>6,i2=((x+23)&63)+((y+41)&63)*N,b1=Math.round(val[i]*255),b2=Math.round(val[i2]*255),o=i*4;data[o]=b1;data[o+1]=b2;data[o+2]=b1;data[o+3]=255}let tex=new Pn(data,N,N);tex.format=ui;tex.wrapS=ht;tex.wrapT=ht;tex.minFilter=Ri;tex.magFilter=Ri;tex.generateMipmaps=!1;tex.needsUpdate=!0;return tex}var qK=124; /* terrain lookup spans exactly the authored 124m map */function bre(){let t=new Uint16Array(2359296),n=qK*0.5,a=qK/768,i=_x.toHalfFloat;for(let r=0;r<768;r++){let u=-n+(r+0.5)*a;for(let c=0;c<768;c++){let f=-n+(c+0.5)*a,d=ya(f,u),p=PK(f,u,d.heightAboveWater),h=(r*768+c)*4;t[h]=i(d.groundY),t[h+1]=i(d.heightAboveWater),t[h+2]=i(p),t[h+3]=i(1)}}let s=new Pn(t,768,768,ui,La);return s.wrapS=Vs,s.wrapT=Vs,s.minFilter=It,s.magFilter=It,s.generateMipmaps=!1,s.needsUpdate=!0,s}var Tre=`
   varying vec3 vWorldDir;
   void main() {
     vWorldDir = position;
@@ -5456,9 +5456,11 @@ varying vec3 vCubeLocalNormal;
   uniform vec3 uHorizonColor;
   uniform sampler2D uWeatherTex;
   uniform sampler3D uCloudVol;
+  uniform sampler2D uBlueNoiseTex;
 #ifdef SKY_CACHE_PASS
   uniform sampler2D uHistoryTex;
   uniform float uBlend;
+  uniform float uSliceCycle;
   uniform vec2 uJitterUv;
   uniform vec2 uElevRange;
   varying vec2 vCacheUv;
@@ -5467,7 +5469,7 @@ varying vec3 vCubeLocalNormal;
 #endif
 
   float shellRayDist(float up, float h) {
-    const float R = 240.0;
+    const float R = 210.0;
     float s = R * up;
     return sqrt(s * s + 2.0 * R * h + h * h) - s;
   }
@@ -5482,53 +5484,55 @@ varying vec3 vCubeLocalNormal;
     return clamp((val - lo) / max(0.0001, hi - lo), 0.0, 1.0);
   }
 
-  float sampleCloudCov(vec3 p, vec2 wind, out float anvilTop) {
-    vec4 weather = texture(uWeatherTex, p.xz * 0.025 + wind * 0.28);
-    anvilTop = mix(0.48, 1.0, weather.g);
-    return smoothstep(0.40, 0.82, weather.r);
+  float sampleCloudCov(vec3 p, vec2 wind, out float anvilTop, out float fineNoise) {
+    vec4 weather = texture(uWeatherTex, p.xz * 0.036 + vec2(0.58, 0.36) + wind * 0.22);
+    float tower = smoothstep(0.32, 0.86, weather.g);
+    anvilTop = mix(0.38, 1.0, tower);
+    fineNoise = 1.0 - (weather.b * 0.62 + weather.a * 0.38);
+    float sunClear = smoothstep(0.964, 0.996, dot(normalize(p), uSunDir)) * 0.34;
+    return smoothstep(0.40, 0.78, weather.r - sunClear);
   }
 
-  float sampleCloudDensityCov(vec3 p, float hFrac, vec2 wind, bool useDetail, float cov, float anvilTop) {
+  float sampleCloudDensityCov(vec3 p, float hFrac, vec2 wind, bool useDetail, float cov, float anvilTop, float fineNoise) {
     if (cov <= 0.002) return 0.0;
 
-    // 3D base-warped cumulus density eliminates concentric horizontal slice bands even near horizon
-    float hNorm = clamp(hFrac / max(0.34, anvilTop), 0.0, 1.0);
+    // 3D base-warped crisp cumulus puffs (tighter multi-lobed cauliflower scale)
+    float hNorm = clamp(hFrac / max(0.30, anvilTop), 0.0, 1.0);
     vec3 volUVW = vec3(
-      p.x * 0.072 + wind.x,
-      hFrac * 0.74 + (anvilTop - 0.74) * 0.14,
-      p.z * 0.072 + wind.y
+      p.x * 0.115 + wind.x,
+      hFrac * 0.90 + (anvilTop - 0.5) * 0.12,
+      p.z * 0.115 + wind.y
     );
     vec4 baseVol = texture(uCloudVol, volUVW);
     float hWarped = clamp(hNorm + (baseVol.a - 0.5) * 0.30, 0.0, 1.0);
-    float heightGrad = smoothstep(0.0, 0.30, hWarped) * (1.0 - smoothstep(0.46, 0.98, hWarped));
+    float heightGrad = smoothstep(0.0, 0.16, hWarped) * (1.0 - smoothstep(0.44, 0.98, hWarped));
     if (heightGrad <= 0.002) return 0.0;
 
-    float baseShape = baseVol.r * heightGrad;
+    float baseShape = mix(baseVol.r, pow(baseVol.r, 0.82), smoothstep(0.25, 0.75, hFrac)) * heightGrad;
 
-    float shaped = remap(baseShape, 1.0 - cov * 0.80, 1.0);
+    float shaped = remap(baseShape, 1.0 - cov * 0.88, 1.0);
     if (shaped <= 0.002) return 0.0;
-    if (!useDetail) return shaped * 0.92;
+    if (!useDetail) return shaped * 1.15;
 
-    // Smooth multi-octave Worley sculpting keeps cloud crowns billowy & continuous
-    vec3 detailUVW = volUVW * 2.05 + vec3(wind.x * 0.5, -hFrac * 0.18, wind.y * 0.5);
+    // Single 3D Worley detail pass (smooth trilinear cauliflower lobes, zero dot aliasing)
+    vec3 detailUVW = volUVW * 2.35 + vec3(wind.x * 0.55, -hFrac * 0.25, wind.y * 0.55);
     vec4 detailVol = texture(uCloudVol, detailUVW);
-    float fbmErode = mix(detailVol.b, 1.0 - detailVol.g, clamp(hFrac * 0.62, 0.0, 1.0));
-    float erodeAmt = 0.21 * (1.0 - shaped * 0.45);
-    float density = remap(shaped, fbmErode * erodeAmt, 1.0);
-    return smoothstep(0.0, 0.88, density) * 0.92;
+    float fbmMid = mix(detailVol.b, 1.0 - detailVol.g, clamp(hFrac * 0.65, 0.0, 1.0));
+    float borderMask = 1.0 - smoothstep(0.08, 0.62, shaped);
+    float combinedErode = fbmMid * mix(0.22, 0.36, borderMask) + fineNoise * mix(0.01, 0.05, borderMask);
+    float density = remap(shaped, combinedErode, 1.0);
+    return smoothstep(0.0, 0.32, density) * 1.28;
   }
 
   float sampleCloudDensity(vec3 p, float hFrac, vec2 wind, bool useDetail) {
-    float anvilTop;
-    float cov = sampleCloudCov(p, wind, anvilTop);
-    return sampleCloudDensityCov(p, hFrac, wind, useDetail, cov, anvilTop);
+    float anvilTop, fineNoise;
+    float cov = sampleCloudCov(p, wind, anvilTop, fineNoise);
+    return sampleCloudDensityCov(p, hFrac, wind, useDetail, cov, anvilTop, fineNoise);
   }
 
   void main() {
 #ifdef SKY_CACHE_PASS
-    // Sky-space cache texel -> view direction (azimuth x elevation).
-    // The sky is a pure function of direction + time, so this cache
-    // stays valid while the camera turns: no smear, no reprojection.
+    // Sky-space cache texel -> view direction (azimuth x elevation) with R2 sub-texel TAA jitter
     vec2 cacheUv = vCacheUv + uJitterUv;
     float cacheAz = (cacheUv.x - 0.5) * 6.28318530718;
     float cacheEl = mix(uElevRange.x, uElevRange.y, cacheUv.y);
@@ -5540,59 +5544,52 @@ varying vec3 vCubeLocalNormal;
     float up = clamp(dir.y, -1.0, 1.0);
     float sunDot = clamp(dot(dir, uSunDir), -1.0, 1.0);
     float posSunDot = max(sunDot, 0.0);
-
-    // Rich, vibrant photographic cerulean/cobalt sky calibrated for ACESFilmicToneMapping
-    vec3 zenithColor = vec3(0.014, 0.054, 0.192);
-    vec3 midSkyColor = vec3(0.036, 0.116, 0.295);
-    vec3 sunWarmHaze = vec3(1.02, 0.94, 0.80);
-    vec3 horizonMist = mix(uHorizonColor * vec3(0.74, 0.88, 1.04), vec3(0.22, 0.40, 0.56), 0.55);
-
-    float horizonBand = exp(-max(up, 0.0) * 9.5);
     float antiSun = clamp(-sunDot, 0.0, 1.0);
-    vec3 horizonColor = mix(horizonMist, sunWarmHaze * 0.42, posSunDot * posSunDot * posSunDot * posSunDot * sqrt(posSunDot) * horizonBand * 0.24);
-    horizonColor = mix(horizonColor, uHorizonColor * vec3(0.80, 0.92, 1.06), antiSun * 0.24);
+
+    // 4-stop exponential Rayleigh + Mie sky curve calibrated to rich midday cerulean -> #cfe2f3/#dce8f2 horizon
+    float elPos = max(up, 0.0);
+    float kMid = exp(-elPos * 2.20);
+    float k15  = exp(-elPos * 6.80);
+    float kHor = exp(-elPos * 16.5);
+    vec3 zenithColor = vec3(0.022, 0.064, 0.240);
+    vec3 midSkyColor = vec3(0.048, 0.165, 0.435);
+    vec3 pale15Color = vec3(0.165, 0.405, 0.725);
+    vec3 sunWarmHaze = vec3(1.06, 1.00, 0.90);
+    vec3 horizonMist = uHorizonColor * vec3(1.02, 1.01, 1.05);
+    vec3 horizonColor = mix(horizonMist, mix(horizonMist, sunWarmHaze, 0.30), pow(posSunDot, 4.0) * 0.44);
+    horizonColor = mix(horizonColor, uHorizonColor * vec3(0.96, 1.00, 1.06), antiSun * 0.18);
     vec3 groundColor = vec3(0.022, 0.020, 0.016);
 
-    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-#ifndef SKY_CACHE_PASS
-    ign = fract(ign + floor(uTime * 60.0) * 0.61803398875); // temporal rotation: stipple averages out frame to frame
+    float bn = texture(uBlueNoiseTex, gl_FragCoord.xy / 64.0).r;
+#ifdef SKY_CACHE_PASS
+    float bnTemp = fract(bn + uSliceCycle * 0.61803398875);
+    float stepAmp = uBlend > 0.001 ? 0.46 : 0.24;
+#else
+    float bnTemp = fract(bn + floor(uTime * 60.0) * 0.61803398875);
+    float stepAmp = 0.40;
 #endif
-    // Cache pass: ign stays stable per sky texel. Rotating it at 60Hz
-    // while slices refresh every ~5-12 frames made each refresh land
-    // on a random jitter phase -- dotted texels that shook/crawled.
-    // Stable jitter + strong history blend averages to soft edges.
 
     vec3 skyCol;
-    // Cache pass decomposition (low-poly sky fix): the cache is
-    // ~2.7x upscaled on screen, so anything baked into it -- the
-    // blue gradient, moisture grain, cirrus -- upscales blurry /
-    // faceted. The cache now stores ONLY the premultiplied cloud
-    // layer (rgb = cloud colour x coverage + sun shafts, a =
-    // transmittance); gradient/grain/cirrus are recomputed live
-    // at full resolution in the composite and combined as
-    // liveSky * transmittance + premultCloud. Clouds are soft by
-    // nature and tolerate the cache; the gradient does not.
     vec3 cacheCloudPremult = vec3(0.0);
 #ifdef SKY_NO_GRADIENT
-    skyCol = vec3(0.036, 0.116, 0.295);
+    skyCol = midSkyColor;
 #else
     if (up >= 0.0) {
-      float lowHaze = exp(-up * 8.6);
-      float upperAirmass = 1.0 - exp(-up * 2.55);
-      vec3 midTone = mix(midSkyColor, midSkyColor * vec3(0.84, 0.94, 1.08), antiSun * 0.26);
-      skyCol = mix(midTone, horizonColor, lowHaze);
-      skyCol = mix(skyCol, zenithColor, smoothstep(0.04, 0.82, upperAirmass));
+      skyCol = mix(zenithColor, midSkyColor, kMid);
+      skyCol = mix(skyCol, pale15Color, clamp(k15 * 0.92, 0.0, 1.0));
+      skyCol = mix(skyCol, skyCol * vec3(0.88, 0.95, 1.05), antiSun * 0.18 * (1.0 - kHor));
+      skyCol += vec3(0.055, 0.062, 0.070) * pow(posSunDot, 4.0) * smoothstep(-0.02, 0.35, up);
+      skyCol = mix(skyCol, horizonColor, kHor);
 
 #if !defined(SKY_NO_GRAIN) && !defined(SKY_CACHE_PASS)
-      // Subtle atmospheric moisture grain ("noisy light blue" sky
-      // variation). Direct only: in cache mode the composite adds
-      // it live full-res (see skyCompFrag liveSky).
       vec2 skyNoiseUV = dir.xz / (max(up, 0.08) + 0.38) * 0.24 + vec2(uTime * 0.0009, 0.0);
       vec4 skyMoist = uSimpleSky > 0.5 ? vec4(0.5) : texture(uWeatherTex, skyNoiseUV);
       float skyGrain = (skyMoist.b * 0.58 + skyMoist.a * 0.42) - 0.5;
-      float skyTexMask = smoothstep(0.03, 0.26, up);
-      skyCol *= 1.0 + skyGrain * 0.055 * skyTexMask;
+      float skyTexMask = smoothstep(0.05, 0.28, up) * (1.0 - smoothstep(0.86, 0.99, sunDot) * 0.72);
+      skyCol *= 1.0 + skyGrain * 0.042 * skyTexMask;
       skyCol += vec3(0.004, 0.009, 0.018) * max(skyGrain, 0.0) * skyTexMask;
+      float wispArc = smoothstep(0.62, 0.88, skyMoist.r * 0.55 + skyMoist.g * 0.45) * smoothstep(0.14, 0.36, up) * smoothstep(0.95, 0.38, up);
+      skyCol = mix(skyCol, vec3(0.88, 0.92, 0.98), wispArc * 0.12);
 #endif
     } else {
       skyCol = mix(horizonMist, groundColor, smoothstep(0.0, -0.22, up));
@@ -5602,97 +5599,91 @@ varying vec3 vCubeLocalNormal;
     float transmittance = 1.0;
 
     if (up > 0.012) {
-#if !defined(SKY_NO_GRAIN) && !defined(SKY_CACHE_PASS)
-      // High-altitude windswept wispy cirrus streaks (direct only;
-      // composite adds them live in cache mode)
-      float tCirrus = shellRayDist(up, 14.0);
-      vec2 cirUv = dir.xz * tCirrus * vec2(0.014, 0.038) + vec2(uTime * 0.0020, uTime * 0.0007);
-      vec4 cirSample = uSimpleSky > 0.5 ? vec4(0.0) : texture(uWeatherTex, cirUv * 1.7);
-      float cirMask = smoothstep(0.62, 0.88, cirSample.b * 0.55 + cirSample.a * 0.45);
-      float cirAlpha = cirMask * 0.12 * smoothstep(0.04, 0.24, up) * exp(-tCirrus * 0.012);
-      skyCol = mix(skyCol, vec3(0.72, 0.82, 0.94), cirAlpha);
-#endif
-
 #ifndef SKY_NO_CLOUDS
-      // 3D Volumetric Raymarched Fair-Weather Cumulus Deck
-      const float R = 280.0;
-      const float H_MIN = 3.0;
-      const float H_MAX = 8.0;
+      // 3D Volumetric Raymarched Crisp Cumulus Puffs & Banks
+      const float R = 210.0;
+      const float H_MIN = 3.8;
+      const float H_MAX = 8.6;
       float tStart = shellRayDist(up, H_MIN);
-      float aerialFade = exp(-max(0.0, tStart - 16.0) * 0.032) * smoothstep(0.012, 0.048, up);
+      float lowSkyFade = smoothstep(0.012, 0.105, up);
+      float aerialFade = exp(-max(0.0, tStart - 16.0) * 0.026) * lowSkyFade;
       vec2 wind = vec2(uTime * 0.010, uTime * 0.003);
 
       if (uSimpleSky > 0.5) {
         // Fast single-shell cloud reflection in planar water pass
         if (aerialFade > 0.02) {
-          float tMid = shellRayDist(up, 4.6);
+          float tMid = shellRayDist(up, 5.6);
           vec3 pRefl = dir * tMid;
-          float dFast = sampleCloudDensity(pRefl, 0.38, wind, false);
-          float covW = clamp(dFast * 1.65, 0.0, 1.0) * aerialFade * 0.88;
-          vec3 fastCloud = mix(vec3(0.20, 0.25, 0.35), vec3(1.55, 1.54, 1.50), clamp(dFast * 1.35, 0.0, 1.0));
+          float dFast = sampleCloudDensity(pRefl, 0.36, wind, false);
+          float covW = clamp(dFast * 1.55, 0.0, 1.0) * aerialFade * 0.88;
+          vec3 fastCloud = mix(vec3(0.16, 0.21, 0.31), vec3(1.55, 1.56, 1.58), clamp(dFast * 1.25, 0.0, 1.0))
+            + vec3(0.24, 0.22, 0.20) * pow(posSunDot, 4.0);
           skyCol = mix(skyCol, fastCloud, covW);
           transmittance = 1.0 - covW;
         }
       } else if (aerialFade > 0.02) {
         float tEnd = shellRayDist(up, H_MAX);
 #ifdef SKY_CACHE_PASS
-        float marchSpan = min(tEnd - tStart, 15.0);
+        float marchSpan = min(tEnd - tStart, 15.5);
 #else
         float marchSpan = min(tEnd - tStart, 18.0);
 #endif
-        float stepsF = clamp(uCloudSteps, 4.0, 18.0);
+        float stepsF = clamp(uCloudSteps, 4.0, 12.0);
         float stepLen = marchSpan / stepsF;
 
-        float phase = min(0.85, mix(hgPhase(sunDot, 0.54), hgPhase(sunDot, -0.22), 0.28));
-        vec3 sunLightCol = vec3(1.95, 1.90, 1.80);
-        vec3 skyAmbTop = vec3(0.40, 0.52, 0.70);
-        vec3 skyAmbBase = vec3(0.115, 0.145, 0.20);
+        float phase = min(0.92, mix(hgPhase(sunDot, 0.54), hgPhase(sunDot, -0.20), 0.26));
+        float fwdPhase = min(2.4, hgPhase(sunDot, 0.72));
+        float warmAngle = 1.0 - smoothstep(0.02, 0.22, max(uSunDir.y, 0.0));
+        vec3 sunLightCol = mix(vec3(1.62, 1.64, 1.68), vec3(1.95, 1.50, 1.05), warmAngle);
+        vec3 skyAmbTop = vec3(0.32, 0.46, 0.70);
+        vec3 skyAmbBase = vec3(0.11, 0.16, 0.26);
 
         vec3 cloudAccum = vec3(0.0);
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 12; i++) {
           if (float(i) >= stepsF) break;
-#ifdef SKY_CACHE_PASS
-          float stepU = (float(i) + 0.5 + (ign - 0.5) * 0.10) / stepsF;
-#else
-          float stepU = (float(i) + 0.5 + (ign - 0.5) * 0.12) / stepsF;
-#endif
+          float stepU = (float(i) + 0.5 + (bnTemp - 0.5) * stepAmp) / stepsF;
           float t = tStart + stepU * marchSpan;
           vec3 p = dir * t;
           float alt = length(vec3(p.x, R + p.y, p.z)) - R;
           float hFrac = clamp((alt - H_MIN) / (H_MAX - H_MIN), 0.0, 1.0);
 
-          float anvilTop;
-          float covHere = sampleCloudCov(p, wind, anvilTop);
+          float anvilTop, fineNoiseHere;
+          float covHere = sampleCloudCov(p, wind, anvilTop, fineNoiseHere);
           if (covHere <= 0.002) continue;
 
-          float d = sampleCloudDensityCov(p, hFrac, wind, true, covHere, anvilTop) * smoothstep(0.0, 0.20, stepU);
+          float d = sampleCloudDensityCov(p, hFrac, wind, true, covHere, anvilTop, fineNoiseHere) * smoothstep(0.0, 0.16, stepU);
           if (d > 0.003) {
-            // Fast 2-step directional Beer-Lambert self-shadowing preserving sculpted crown-vs-belly contrast
+            // Moderate albedo + stronger Beer-Lambert absorption for sculpted blue-gray internal shadows
             float sunTau = 0.0;
             for (int s = 0; s < 2; s++) {
-              float st = s == 0 ? 0.42 : 1.45;
+              float st = s == 0 ? 0.55 : 1.75;
               vec3 sp = p + uSunDir * st;
               float sAlt = length(vec3(sp.x, R + sp.y, sp.z)) - R;
               float sFrac = clamp((sAlt - H_MIN) / (H_MAX - H_MIN), 0.0, 1.0);
-              float wStep = s == 0 ? 0.68 : 1.25;
+              float wStep = s == 0 ? 0.95 : 1.75;
               sunTau += sampleCloudDensity(sp, sFrac, wind, false) * wStep;
             }
 
-            float beer = exp(-sunTau * 1.55);
-            float multiScatter = max(beer, 0.40 * exp(-sunTau * 0.30));
-            float powder = mix(0.80, 1.16, 1.0 - exp(-d * 3.5));
-            float scatterTerm = multiScatter * powder;
-            float topLit = mix(0.54, 1.16, smoothstep(0.08, 0.78, hFrac));
+            vec3 beer = exp(-sunTau * vec3(1.85, 1.65, 1.45));
+            vec3 msFloor = vec3(0.18, 0.24, 0.36) * exp(-sunTau * vec3(0.40, 0.30, 0.22));
+            vec3 scatterCol = max(beer, msFloor);
+            float midFold = smoothstep(0.12, 0.85, sunTau) * exp(-sunTau * 1.10);
+            scatterCol += vec3(0.24, 0.14, 0.05) * warmAngle * midFold * (0.45 + 0.55 * posSunDot);
 
-            vec3 directCol = sunLightCol * scatterTerm * topLit * (0.74 + phase * 1.12);
-            float heightAO = mix(0.74, 1.0, smoothstep(0.06, 0.72, hFrac));
-            vec3 ambientCol = mix(skyAmbBase, skyAmbTop, smoothstep(0.08, 0.80, hFrac)) * heightAO;
+            float powder = mix(0.62, 1.12, 1.0 - exp(-d * 3.4));
+            float topLit = mix(0.42, 1.06, smoothstep(0.06, 0.78, hFrac));
+            float silverRim = fwdPhase * exp(-sunTau * 0.95) * (1.0 - exp(-d * 4.4)) * smoothstep(0.08, 0.65, hFrac);
+
+            vec3 directCol = sunLightCol * (scatterCol * powder * topLit * (0.72 + phase * 1.02) + vec3(1.0, 0.99, 0.96) * silverRim * 0.65);
+            float heightAO = mix(0.62, 1.0, smoothstep(0.04, 0.72, hFrac));
+            vec3 groundAmb = mix(skyAmbBase, vec3(0.16, 0.19, 0.24), 0.26 * (1.0 - hFrac));
+            vec3 ambientCol = mix(groundAmb, skyAmbTop, smoothstep(0.08, 0.82, hFrac)) * heightAO;
             vec3 sampleCol = directCol + ambientCol;
 
 #ifdef SKY_CACHE_PASS
-            float stepTrans = exp(-d * stepLen * 0.60);
+            float stepTrans = exp(-d * stepLen * 0.88);
 #else
-            float stepTrans = exp(-d * stepLen * 0.52);
+            float stepTrans = exp(-d * stepLen * 0.82);
 #endif
             cloudAccum += transmittance * sampleCol * (1.0 - stepTrans);
             transmittance *= stepTrans;
@@ -5704,26 +5695,27 @@ varying vec3 vCubeLocalNormal;
           }
         }
 
-        // Tighter crepuscular rays that enhance depth without washing out surrounding blue sky
-        if (posSunDot > 0.72) {
-          float tRay = shellRayDist(up, 4.4);
+        // Subtle crepuscular glow in gaps near the sun
+        if (posSunDot > 0.74) {
+          float tRay = shellRayDist(up, 5.2);
           vec3 rayDir1 = normalize(mix(dir, uSunDir, 0.35));
           vec3 rayDir2 = normalize(mix(dir, uSunDir, 0.65));
-          float dummyTop;
-          float occ1 = sampleCloudCov(rayDir1 * tRay, wind, dummyTop);
-          float occ2 = sampleCloudCov(rayDir2 * tRay, wind, dummyTop);
+          float dummyTop, dummyFine;
+          float occ1 = sampleCloudCov(rayDir1 * tRay, wind, dummyTop, dummyFine);
+          float occ2 = sampleCloudCov(rayDir2 * tRay, wind, dummyTop, dummyFine);
           float shaftGap = clamp(1.0 - (occ1 * 0.6 + occ2 * 0.4), 0.0, 1.0);
-          float shaftMask = pow(posSunDot, 14.0) * shaftGap * transmittance * aerialFade;
-          vec3 shaftAdd = sunWarmHaze * shaftMask * 0.11;
+          float shaftMask = pow(posSunDot, 16.0) * shaftGap * transmittance * aerialFade;
+          vec3 shaftAdd = sunWarmHaze * shaftMask * 0.14;
           skyCol += shaftAdd;
           cacheCloudPremult += shaftAdd;
         }
 
-        // Smooth distance aerial perspective blends far horizon clouds naturally into horizon mist
+        // Distance-based aerial perspective blends clouds in lowest 5-10 deg into soft horizon mist
         if (transmittance < 0.999) {
           float cloudWeight = (1.0 - transmittance) * aerialFade;
           vec3 finalCloudCol = cloudAccum / max(1.0 - transmittance, 0.0001);
-          vec3 hazeBlend = mix(horizonColor, finalCloudCol, mix(0.32, 1.0, smoothstep(0.012, 0.14, up)));
+          float lowHorizonAir = smoothstep(0.012, 0.175, up) * exp(-max(0.0, tStart - 16.0) * 0.025);
+          vec3 hazeBlend = mix(horizonColor, finalCloudCol, mix(0.18, 1.0, lowHorizonAir));
           cacheCloudPremult += hazeBlend * cloudWeight;
           skyCol = mix(skyCol, hazeBlend, cloudWeight);
           transmittance = 1.0 - cloudWeight;
@@ -5733,38 +5725,39 @@ varying vec3 vCubeLocalNormal;
     }
 
 #if !defined(SKY_NO_SUN) && !defined(SKY_CACHE_PASS)
-    // Photorealistic limb-softened solar disc + smooth HDR optical aureole + atmospheric Mie scatter
+    // Photorealistic limb-softened solar disc + silky wide solar halo + atmospheric Mie scatter
     if (sunDot > 0.20) {
       vec3 sunRefUp = abs(uSunDir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
       vec3 sunRight = normalize(cross(sunRefUp, uSunDir));
       vec3 sunUp = cross(uSunDir, sunRight);
       vec2 sunOff = vec2(dot(dir, sunRight), dot(dir, sunUp));
       float ang = length(sunOff);
-      float elevWarm = 1.0 - smoothstep(0.02, 0.30, max(uSunDir.y, 0.0));
+      float elevWarm = 1.0 - smoothstep(0.02, 0.26, max(uSunDir.y, 0.0));
       float discHorizon = smoothstep(-0.015, 0.010, up);
       float glowHorizon = smoothstep(-0.10, 0.02, up);
-      float discMask = (1.0 - smoothstep(0.0038, 0.0062, ang)) * discHorizon;
-      float limbU = min(ang / 0.0062, 1.0);
+      float discMask = (1.0 - smoothstep(0.0040, 0.0068, ang)) * discHorizon;
+      float limbU = min(ang / 0.0068, 1.0);
       float limbDark = pow(max(0.0, 1.0 - limbU * limbU), 0.34);
-      float sunDisc = discMask * (14.0 + 10.0 * limbDark);
-      float aureoleCore = (11.5 / pow(1.0 + pow(ang / 0.0070, 2.0), 1.65)) * discHorizon;
-      float aureoleMid = (2.4 / pow(1.0 + pow(ang / 0.020, 2.0), 1.65)) * glowHorizon;
-      float mieTight = (0.48 / pow(1.0 + pow(ang / 0.055, 2.0), 1.55)) * smoothstep(0.20, 0.45, sunDot) * glowHorizon;
-      float mieWide = exp(-ang * 5.0) * 0.075 * smoothstep(0.20, 0.55, sunDot) * glowHorizon;
-      vec3 discCol = mix(vec3(1.0, 0.98, 0.93), vec3(1.0, 0.88, 0.68), elevWarm);
-      vec3 coreCol = mix(vec3(1.02, 0.97, 0.88), vec3(1.05, 0.86, 0.60), elevWarm);
-      vec3 midCol = mix(vec3(1.00, 0.94, 0.84), vec3(1.04, 0.82, 0.54), elevWarm);
-      vec3 tightCol = mix(vec3(0.86, 0.90, 0.98), vec3(1.00, 0.80, 0.55), elevWarm);
-      vec3 wideCol = mix(vec3(0.65, 0.82, 1.05), vec3(0.96, 0.78, 0.58), elevWarm);
+      float sunDisc = discMask * (16.0 + 12.0 * limbDark);
+      float aureoleCore = (14.5 / pow(1.0 + pow(ang / 0.0085, 2.0), 1.65)) * discHorizon;
+      float aureoleMid = (3.4 / pow(1.0 + pow(ang / 0.028, 2.0), 1.65)) * glowHorizon;
+      float mieTight = (0.72 / pow(1.0 + pow(ang / 0.075, 2.0), 1.50)) * smoothstep(0.20, 0.45, sunDot) * glowHorizon;
+      float mieWide = exp(-ang * 4.2) * 0.11 * smoothstep(0.20, 0.55, sunDot) * glowHorizon;
+      float thinVeil = 4.0 * transmittance * (1.0 - transmittance) * exp(-ang * 20.0) * 0.30 * glowHorizon;
+      vec3 discCol = mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.88, 0.68), elevWarm);
+      vec3 coreCol = mix(vec3(1.05, 1.01, 0.94), vec3(1.05, 0.86, 0.60), elevWarm);
+      vec3 midCol = mix(vec3(1.02, 0.98, 0.90), vec3(1.04, 0.82, 0.54), elevWarm);
+      vec3 tightCol = mix(vec3(0.92, 0.95, 1.00), vec3(1.00, 0.80, 0.55), elevWarm);
+      vec3 wideCol = mix(vec3(0.72, 0.86, 1.05), vec3(0.96, 0.78, 0.58), elevWarm);
       float sunOcc = pow(transmittance, 1.35);
+      float coreOcc = pow(transmittance, 1.10);
       skyCol += discCol * sunDisc * sunOcc +
-        (coreCol * aureoleCore + midCol * aureoleMid + tightCol * mieTight + wideCol * mieWide) * transmittance;
+        coreCol * (aureoleCore * coreOcc + thinVeil) +
+        (midCol * aureoleMid + tightCol * mieTight + wideCol * mieWide) * transmittance;
     }
 #endif
 #ifdef SKY_CACHE_PASS
-    // Smooth blend with this slice's previous refresh (same sky-space
-    // texel, no reprojection): jitter phases average out, cloud edges
-    // get cleaner instead of dottier, and slice refreshes don't pop.
+    // Sky-space TAA accumulation: blue-noise sub-step & R2 sub-texel jitter average to smooth, step-free borders
     if (uBlend > 0.001) {
       vec4 hist = texture(uHistoryTex, vCacheUv);
       skyCol = mix(cacheCloudPremult, hist.rgb, uBlend);
@@ -5773,7 +5766,7 @@ varying vec3 vCubeLocalNormal;
       skyCol = cacheCloudPremult;
     }
 #else
-    skyCol += (ign - 0.5) * 0.0017;
+    skyCol += (bnTemp - 0.5) * 0.0020;
 #endif
 
     gl_FragColor = vec4(skyCol, transmittance);
@@ -5790,6 +5783,7 @@ varying vec3 vCubeLocalNormal;
   uniform sampler2D uSkyTexA;
   uniform sampler2D uSkyTexB;
   uniform sampler2D uWeatherTex;
+  uniform sampler2D uBlueNoiseTex;
   uniform vec2 uCacheTexel;
   uniform float uTime;
   uniform vec3 uSunDir;
@@ -5801,60 +5795,47 @@ varying vec3 vCubeLocalNormal;
   varying vec3 vWorldDir;
 
   vec3 gradientFallback(vec3 dir, float up, float sunDot) {
-    vec3 zenithColor = vec3(0.014, 0.054, 0.192);
-    vec3 midSkyColor = vec3(0.036, 0.116, 0.295);
-    vec3 sunWarmHaze = vec3(1.02, 0.94, 0.80);
-    vec3 horizonMist = mix(uHorizonColor * vec3(0.74, 0.88, 1.04), vec3(0.22, 0.40, 0.56), 0.55);
+    float elPos = max(up, 0.0);
     float posSunDot = max(sunDot, 0.0);
-    float horizonBand = exp(-max(up, 0.0) * 9.5);
     float antiSun = clamp(-sunDot, 0.0, 1.0);
-    vec3 horizonColor = mix(horizonMist, sunWarmHaze * 0.42, posSunDot * posSunDot * posSunDot * posSunDot * sqrt(posSunDot) * horizonBand * 0.24);
-    horizonColor = mix(horizonColor, uHorizonColor * vec3(0.80, 0.92, 1.06), antiSun * 0.24);
+    vec3 zenithColor = vec3(0.022, 0.064, 0.240);
+    vec3 midSkyColor = vec3(0.048, 0.165, 0.435);
+    vec3 pale15Color = vec3(0.165, 0.405, 0.725);
+    vec3 sunWarmHaze = vec3(1.06, 1.00, 0.90);
+    vec3 horizonMist = uHorizonColor * vec3(1.02, 1.01, 1.05);
+    vec3 horizonColor = mix(horizonMist, mix(horizonMist, sunWarmHaze, 0.30), pow(posSunDot, 4.0) * 0.44);
+    horizonColor = mix(horizonColor, uHorizonColor * vec3(0.96, 1.00, 1.06), antiSun * 0.18);
     if (up < 0.0) {
       return mix(horizonMist, vec3(0.022, 0.020, 0.016), smoothstep(0.0, -0.22, up));
     }
-    float lowHaze = exp(-up * 8.6);
-    float upperAirmass = 1.0 - exp(-up * 2.55);
-    vec3 midTone = mix(midSkyColor, midSkyColor * vec3(0.84, 0.94, 1.08), antiSun * 0.26);
-    vec3 skyCol = mix(midTone, horizonColor, lowHaze);
-    return mix(skyCol, zenithColor, smoothstep(0.04, 0.82, upperAirmass));
+    float kMid = exp(-elPos * 2.20);
+    float k15  = exp(-elPos * 6.80);
+    float kHor = exp(-elPos * 16.5);
+    vec3 skyCol = mix(zenithColor, midSkyColor, kMid);
+    skyCol = mix(skyCol, pale15Color, clamp(k15 * 0.92, 0.0, 1.0));
+    skyCol = mix(skyCol, skyCol * vec3(0.88, 0.95, 1.05), antiSun * 0.18 * (1.0 - kHor));
+    skyCol += vec3(0.055, 0.062, 0.070) * pow(posSunDot, 4.0) * smoothstep(-0.02, 0.35, up);
+    return mix(skyCol, horizonColor, kHor);
   }
 
-  float shellRayDistC(float up, float h) {
-    const float R = 240.0;
-    float s = R * up;
-    return sqrt(s * s + 2.0 * R * h + h * h) - s;
-  }
-
-  // Live full-res sky under the cached clouds: gradient + moisture
-  // grain + cirrus, identical formulae to the direct sky (wre).
-  // This is what kills the low-poly look -- the blue gradient and
-  // horizon band no longer upscale from cache texels.
+  // Live full-res sky under the cached clouds: 4-stop exponential curve + delicate cirrus wisps
   vec3 liveSky(vec3 dir, float up, float sunDot) {
     vec3 skyCol = gradientFallback(dir, up, sunDot);
     if (up > 0.0) {
       vec2 skyNoiseUV = dir.xz / (max(up, 0.08) + 0.38) * 0.24 + vec2(uTime * 0.0009, 0.0);
       vec4 skyMoist = texture(uWeatherTex, skyNoiseUV);
       float skyGrain = (skyMoist.b * 0.58 + skyMoist.a * 0.42) - 0.5;
-      float skyTexMask = smoothstep(0.03, 0.26, up);
-      skyCol *= 1.0 + skyGrain * 0.055 * skyTexMask;
+      float skyTexMask = smoothstep(0.05, 0.28, up) * (1.0 - smoothstep(0.86, 0.99, sunDot) * 0.72);
+      skyCol *= 1.0 + skyGrain * 0.042 * skyTexMask;
       skyCol += vec3(0.004, 0.009, 0.018) * max(skyGrain, 0.0) * skyTexMask;
-      if (up > 0.012) {
-        float tCirrus = shellRayDistC(up, 14.0);
-        vec2 cirUv = dir.xz * tCirrus * vec2(0.014, 0.038) + vec2(uTime * 0.0020, uTime * 0.0007);
-        vec4 cirSample = texture(uWeatherTex, cirUv * 1.7);
-        float cirMask = smoothstep(0.62, 0.88, cirSample.b * 0.55 + cirSample.a * 0.45);
-        float cirAlpha = cirMask * 0.12 * smoothstep(0.04, 0.24, up) * exp(-tCirrus * 0.012);
-        skyCol = mix(skyCol, vec3(0.72, 0.82, 0.94), cirAlpha);
-      }
+      float wispArc = smoothstep(0.62, 0.88, skyMoist.r * 0.55 + skyMoist.g * 0.45) * smoothstep(0.14, 0.36, up) * smoothstep(0.95, 0.38, up);
+      skyCol = mix(skyCol, vec3(0.88, 0.92, 0.98), wispArc * 0.12);
     }
     return skyCol;
   }
 
-  // Sharpened cache reconstruction: bilinear upscale of the cloud
-  // cache is a tent blur; a clamped unsharp against the 4 texel
-  // neighbours restores cloud-edge contrast without ringing halos
-  // (result clamped to the neighbour min/max per channel).
+  // Denoised edge-coherent cache reconstruction: suppresses isolated alpha/luma
+  // dots from half-res raymarch jitter while keeping cloud contours clean.
   vec4 sampleCacheSharp(sampler2D tex, vec2 uv) {
     vec4 c = texture(tex, uv);
     vec4 n0 = texture(tex, uv + vec2(uCacheTexel.x, 0.0));
@@ -5862,17 +5843,28 @@ varying vec3 vCubeLocalNormal;
     vec4 n2 = texture(tex, uv + vec2(0.0, uCacheTexel.y));
     vec4 n3 = texture(tex, uv - vec2(0.0, uCacheTexel.y));
     vec4 avg = (n0 + n1 + n2 + n3) * 0.25;
-    vec4 sharp = c + (c - avg) * 0.85;
-    vec4 mn = min(c, min(min(n0, n1), min(n2, n3)));
-    vec4 mx = max(c, max(max(n0, n1), max(n2, n3)));
-    return clamp(sharp, mn, mx);
+    vec4 nMin = min(min(n0, n1), min(n2, n3));
+    vec4 nMax = max(max(n0, n1), max(n2, n3));
+    const vec3 lumaW = vec3(0.299, 0.587, 0.114);
+    float lumC = dot(c.rgb, lumaW);
+    float l0 = dot(n0.rgb, lumaW);
+    float l1 = dot(n1.rgb, lumaW);
+    float l2 = dot(n2.rgb, lumaW);
+    float l3 = dot(n3.rgb, lumaW);
+    float lumMin = min(min(l0, l1), min(l2, l3));
+    float lumMax = max(max(l0, l1), max(l2, l3));
+    float aOutlier = max(c.a - nMax.a, nMin.a - c.a);
+    float lOutlier = max(lumC - lumMax, lumMin - lumC);
+    float dotMask = smoothstep(0.0015, 0.015, max(aOutlier, lOutlier));
+    float edgeSolid = smoothstep(0.12, 0.65, 1.0 - c.a);
+    vec4 denoised = mix(c, avg, mix(0.26, 0.72, dotMask));
+    return clamp(denoised + (denoised - avg) * (0.14 * edgeSolid * (1.0 - dotMask)), nMin, nMax);
   }
 
   void main() {
     vec3 dir = normalize(vWorldDir);
     float up = clamp(dir.y, -1.0, 1.0);
     float sunDot = clamp(dot(dir, uSunDir), -1.0, 1.0);
-    float posSunDot = max(sunDot, 0.0);
     // Sky-space lookup: direction -> azimuth/elevation texel. The
     // cache never moves with the camera, so turning cannot smear it.
     float az = atan(dir.x, dir.z);
@@ -5906,7 +5898,7 @@ varying vec3 vCubeLocalNormal;
     vec3 skyCol = liveSky(dir, up, sunDot) * transmittance +
                   cache.rgb * cacheWeight;
     // Sun/glare live every frame at full resolution (measured ~0ms):
-    // photorealistic limb-softened disc + smooth HDR aureole + atmospheric Mie scatter;
+    // photorealistic limb-softened disc + silky wide solar halo + atmospheric Mie scatter;
     // cached cloud transmittance occludes them naturally without punching through.
     if (sunDot > 0.20) {
       vec3 sunRefUp = abs(uSunDir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
@@ -5914,29 +5906,31 @@ varying vec3 vCubeLocalNormal;
       vec3 sunUp = cross(uSunDir, sunRight);
       vec2 sunOff = vec2(dot(dir, sunRight), dot(dir, sunUp));
       float ang = length(sunOff);
-      float elevWarm = 1.0 - smoothstep(0.02, 0.30, max(uSunDir.y, 0.0));
+      float elevWarm = 1.0 - smoothstep(0.02, 0.26, max(uSunDir.y, 0.0));
       float discHorizon = smoothstep(-0.015, 0.010, up);
       float glowHorizon = smoothstep(-0.10, 0.02, up);
-      float discMask = (1.0 - smoothstep(0.0038, 0.0062, ang)) * discHorizon;
-      float limbU = min(ang / 0.0062, 1.0);
+      float discMask = (1.0 - smoothstep(0.0040, 0.0068, ang)) * discHorizon;
+      float limbU = min(ang / 0.0068, 1.0);
       float limbDark = pow(max(0.0, 1.0 - limbU * limbU), 0.34);
-      float sunDisc = discMask * (14.0 + 10.0 * limbDark);
-      float aureoleCore = (11.5 / pow(1.0 + pow(ang / 0.0070, 2.0), 1.65)) * discHorizon;
-      float aureoleMid = (2.4 / pow(1.0 + pow(ang / 0.020, 2.0), 1.65)) * glowHorizon;
-      float mieTight = (0.48 / pow(1.0 + pow(ang / 0.055, 2.0), 1.55)) * smoothstep(0.20, 0.45, sunDot) * glowHorizon;
-      float mieWide = exp(-ang * 5.0) * 0.075 * smoothstep(0.20, 0.55, sunDot) * glowHorizon;
-      vec3 discCol = mix(vec3(1.0, 0.98, 0.93), vec3(1.0, 0.88, 0.68), elevWarm);
-      vec3 coreCol = mix(vec3(1.02, 0.97, 0.88), vec3(1.05, 0.86, 0.60), elevWarm);
-      vec3 midCol = mix(vec3(1.00, 0.94, 0.84), vec3(1.04, 0.82, 0.54), elevWarm);
-      vec3 tightCol = mix(vec3(0.86, 0.90, 0.98), vec3(1.00, 0.80, 0.55), elevWarm);
-      vec3 wideCol = mix(vec3(0.65, 0.82, 1.05), vec3(0.96, 0.78, 0.58), elevWarm);
+      float sunDisc = discMask * (16.0 + 12.0 * limbDark);
+      float aureoleCore = (14.5 / pow(1.0 + pow(ang / 0.0085, 2.0), 1.65)) * discHorizon;
+      float aureoleMid = (3.4 / pow(1.0 + pow(ang / 0.028, 2.0), 1.65)) * glowHorizon;
+      float mieTight = (0.72 / pow(1.0 + pow(ang / 0.075, 2.0), 1.50)) * smoothstep(0.20, 0.45, sunDot) * glowHorizon;
+      float mieWide = exp(-ang * 4.2) * 0.11 * smoothstep(0.20, 0.55, sunDot) * glowHorizon;
+      float thinVeil = 4.0 * transmittance * (1.0 - transmittance) * exp(-ang * 20.0) * 0.30 * glowHorizon;
+      vec3 discCol = mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.88, 0.68), elevWarm);
+      vec3 coreCol = mix(vec3(1.05, 1.01, 0.94), vec3(1.05, 0.86, 0.60), elevWarm);
+      vec3 midCol = mix(vec3(1.02, 0.98, 0.90), vec3(1.04, 0.82, 0.54), elevWarm);
+      vec3 tightCol = mix(vec3(0.92, 0.95, 1.00), vec3(1.00, 0.80, 0.55), elevWarm);
+      vec3 wideCol = mix(vec3(0.72, 0.86, 1.05), vec3(0.96, 0.78, 0.58), elevWarm);
       float sunOcc = pow(transmittance, 1.35);
+      float coreOcc = pow(transmittance, 1.10);
       skyCol += discCol * sunDisc * sunOcc +
-        (coreCol * aureoleCore + midCol * aureoleMid + tightCol * mieTight + wideCol * mieWide) * transmittance;
+        coreCol * (aureoleCore * coreOcc + thinVeil) +
+        (midCol * aureoleMid + tightCol * mieTight + wideCol * mieWide) * transmittance;
     }
-    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    ign = fract(ign + floor(uTime * 60.0) * 0.61803398875);
-    skyCol += (ign - 0.5) * 0.0017;
+    float bnOut = fract(texture(uBlueNoiseTex, gl_FragCoord.xy / 64.0).r + floor(uTime * 60.0) * 0.61803398875);
+    skyCol += (bnOut - 0.5) * 0.0020;
     gl_FragColor = vec4(skyCol, transmittance);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -6122,7 +6116,7 @@ varying vec3 vCubeLocalNormal;
         0.38,
         30.0
       ) * smoothstep(0.20, 0.88, vBladeH);${r.streaks===!1?"}":"}"}
-      `)},u}function rl(){return new Promise((e)=>{let t=!1,n=()=>{if(!t)t=!0,e()};requestAnimationFrame(n),setTimeout(n,120)})}var XK=[{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1}];async function YK(e,t,n,a={}){let i=Boolean(a.softwareGl),s=a.onStatus??(()=>{}),r=0,u=XK[0],c=4,f=12,d=new B(0.48,0.36,-0.8).normalize(),p=Math.min((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches&&Math.min(window.screen.width,window.screen.height)<=820)?8:16,n.capabilities.getMaxAnisotropy()),h=new Bu(n),g=i?null:h.fromScene(new v6,0.04);if(g)e.environment=g.texture,e.environmentIntensity=0.36;h.dispose();let y=new Xe("#9cb7c2");e.background=y,e.fog=new dm(y.getHex(),0.0034);let b=new Ox(12312826,3689752,0.64);b.name="SkyHemisphereLight",b.position.set(0,40,0),e.add(b);let v=new Uu(16773332,2.74);v.name="SunDirectionalLight",v.position.copy(d).multiplyScalar(42),v.castShadow=!0,v.shadow.mapSize.set(1280,1280),v.shadow.camera.near=2,v.shadow.camera.far=110,v.shadow.camera.left=-30,v.shadow.camera.right=30,v.shadow.camera.top=30,v.shadow.camera.bottom=-30,v.shadow.bias=-0.0003,v.shadow.normalBias=0.018,v.shadow.intensity=0.84,v.shadow.radius=4,e.add(v),n.shadowMap.autoUpdate=!1,n.shadowMap.needsUpdate=!0,s("Building sky and clouds…"),await rl();let m=Mre(),x=_re(),_=new Ko(600,64,32),M=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:i?1:0},uCloudSteps:{value:18},uSunDir:{value:d},uHorizonColor:{value:y.clone()},uWeatherTex:{value:m},uCloudVol:{value:x}},vertexShader:Tre,fragmentShader:wre,side:Wn,depthTest:!0,depthWrite:!1,fog:!1}),w=new Me(_,M);w.name="VolumetricSky",w.frustumCulled=!1,w.renderOrder=20,w.userData.nonPickable=!0,e.add(w);
+      `)},u}function rl(){return new Promise((e)=>{let t=!1,n=()=>{if(!t)t=!0,e()};requestAnimationFrame(n),setTimeout(n,120)})}var XK=[{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1}];async function YK(e,t,n,a={}){let i=Boolean(a.softwareGl),s=a.onStatus??(()=>{}),r=0,u=XK[0],c=4,f=12,d=new B(0.48,0.36,-0.8).normalize(),p=Math.min((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches&&Math.min(window.screen.width,window.screen.height)<=820)?8:16,n.capabilities.getMaxAnisotropy()),h=new Bu(n),g=i?null:h.fromScene(new v6,0.04);if(g)e.environment=g.texture,e.environmentIntensity=0.36;h.dispose();let y=new Xe("#cbe1f5");e.background=y,e.fog=new dm(y.getHex(),0.0062);let b=new Ox(12312826,3689752,0.64);b.name="SkyHemisphereLight",b.position.set(0,40,0),e.add(b);let v=new Uu(16773332,2.74);v.name="SunDirectionalLight",v.position.copy(d).multiplyScalar(42),v.castShadow=!0,v.shadow.mapSize.set(1280,1280),v.shadow.camera.near=2,v.shadow.camera.far=110,v.shadow.camera.left=-30,v.shadow.camera.right=30,v.shadow.camera.top=30,v.shadow.camera.bottom=-30,v.shadow.bias=-0.0003,v.shadow.normalBias=0.018,v.shadow.intensity=0.84,v.shadow.radius=4,e.add(v),n.shadowMap.autoUpdate=!1,n.shadowMap.needsUpdate=!0,s("Building sky and clouds…"),await rl();let m=Mre(),x=_re(),bnTex=BNe(),_=new Ko(600,64,32),M=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:i?1:0},uCloudSteps:{value:9},uSunDir:{value:d},uHorizonColor:{value:y.clone()},uWeatherTex:{value:m},uCloudVol:{value:x},uBlueNoiseTex:{value:bnTex}},vertexShader:Tre,fragmentShader:wre,side:Wn,depthTest:!0,depthWrite:!1,fog:!1}),w=new Me(_,M);w.name="VolumetricSky",w.frustumCulled=!1,w.renderOrder=20,w.userData.nonPickable=!0,e.add(w);
 // Sky-space cloud cache. Checkpoint: Q0 baseline ~27ms frame, cloud
 // raymarch 7.65ms of 8.20ms sky cost; low-res temporal measured
 // 28.23ms vs direct 27.80ms because it never ran -- it gated on
@@ -6133,13 +6127,13 @@ varying vec3 vCubeLocalNormal;
 //
 // Replacement: the cloud raymarch renders into an azimuth x
 // elevation (sky-dome) half-float texture (premultiplied cloud
-// only -- gradient/grain/cirrus composite live full-res, since
+// only -- gradient/grain composite live full-res, since
 // baking them into a ~2.7x-upscaled cache read as low-poly sky),
 // one longitude
 // slice per frame (never the whole cache at once, so no spike
 // frames), slices in view refreshed first. Camera rotation cannot
-// smear it: texels are directions, not screen pixels. Sun/glare/disc/
-// starburst draw live full-res in the composite (measured ~0ms),
+// smear it: texels are directions, not screen pixels. Sun/glare/disc
+// draw live full-res in the composite (measured ~0ms),
 // occluded by cached cloud transmittance. Direct sky mesh remains
 // for water reflection (simple shell), software GL, and Y A/B.
 let skyGl=n.getContext();
@@ -6150,18 +6144,19 @@ window.__SKY_SKY_CACHE_OK__=skyCacheOk;
 window.__SKY_SKY_LOW_OK__=skyCacheOk;
 const SKY_SLICES=12,SKY_ELEV_MIN=-0.21,SKY_ELEV_MAX=1.57079632679;
 let _skyInitTier=(typeof window.__SKY_MANUAL_TIER__==="number"?window.__SKY_MANUAL_TIER__:0);
-let skyTierScale=[1,1,0.92,0.85,0.78,0.72,0.66,0.6][_skyInitTier],skyTierSteps=[18,18,17,16,16,15,15,14][_skyInitTier],skyCacheSteps=Math.max(11,skyTierSteps-4),skyCacheW=0,skyCacheH=0;
+let skyTierScale=[1,1,0.92,0.85,0.78,0.72,0.66,0.6][_skyInitTier],skyTierSteps=[9,9,9,8,8,8,7,7][_skyInitTier],skyCacheSteps=Math.max(6,Math.round(skyTierSteps*0.8)),skyCacheW=0,skyCacheH=0;
 let skyRTs=[0,1].map(()=>new ma(640,256,{type:La,minFilter:It,magFilter:It,depthBuffer:!1,stencilBuffer:!1,generateMipmaps:!1,wrapS:ht}));
 let skySliceSrc=new Float32Array(SKY_SLICES);
 let skySliceValid=new Float32Array(SKY_SLICES);
 let skySliceAge=new Float32Array(SKY_SLICES).fill(999);
-let skyCacheMat=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:0},uCloudSteps:{value:skyCacheSteps},uSunDir:M.uniforms.uSunDir,uHorizonColor:M.uniforms.uHorizonColor,uWeatherTex:M.uniforms.uWeatherTex,uCloudVol:M.uniforms.uCloudVol,uHistoryTex:{value:null},uBlend:{value:0},uJitterUv:{value:new je(0,0)},uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)}},vertexShader:skyCacheVert,fragmentShader:wre,depthTest:!1,depthWrite:!1,fog:!1});
+let skySliceCycle=new Float32Array(SKY_SLICES);
+let skyCacheMat=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:0},uCloudSteps:{value:skyCacheSteps},uSunDir:M.uniforms.uSunDir,uHorizonColor:M.uniforms.uHorizonColor,uWeatherTex:M.uniforms.uWeatherTex,uCloudVol:M.uniforms.uCloudVol,uBlueNoiseTex:{value:bnTex},uHistoryTex:{value:null},uBlend:{value:0},uSliceCycle:{value:0},uJitterUv:{value:new je(0,0)},uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)}},vertexShader:skyCacheVert,fragmentShader:wre,depthTest:!1,depthWrite:!1,fog:!1});
 skyCacheMat.defines={SKY_CACHE_PASS:1};
 let skyCacheScene=new Ru,skyCacheMesh=new Me(new Pi(2,2),skyCacheMat);
 skyCacheMesh.frustumCulled=!1;
 skyCacheScene.add(skyCacheMesh);
 let skyCam=new An(60,1,0.1,10);
-let skyCompMat=new Ya({uniforms:{uSkyTexA:{value:skyRTs[0].texture},uSkyTexB:{value:skyRTs[1].texture},uWeatherTex:M.uniforms.uWeatherTex,uCacheTexel:{value:new je(1/640,1/256)},uTime:M.uniforms.uTime,uSunDir:M.uniforms.uSunDir,uHorizonColor:M.uniforms.uHorizonColor,uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)},uSlices:{value:SKY_SLICES},uSliceSrc:{value:skySliceSrc},uSliceValid:{value:skySliceValid}},vertexShader:Tre,fragmentShader:skyCompFrag,side:Wn,depthTest:!0,depthWrite:!1,fog:!1});
+let skyCompMat=new Ya({uniforms:{uSkyTexA:{value:skyRTs[0].texture},uSkyTexB:{value:skyRTs[1].texture},uWeatherTex:M.uniforms.uWeatherTex,uBlueNoiseTex:{value:bnTex},uCacheTexel:{value:new je(1/640,1/256)},uTime:M.uniforms.uTime,uSunDir:M.uniforms.uSunDir,uHorizonColor:M.uniforms.uHorizonColor,uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)},uSlices:{value:SKY_SLICES},uSliceSrc:{value:skySliceSrc},uSliceValid:{value:skySliceValid}},vertexShader:Tre,fragmentShader:skyCompFrag,side:Wn,depthTest:!0,depthWrite:!1,fog:!1});
 let wc=new Me(_,skyCompMat);wc.name="VolumetricSkyComposite",wc.frustumCulled=!1,wc.renderOrder=20,wc.userData.nonPickable=!0,wc.visible=skyCacheOk,e.add(wc);w.visible=!skyCacheOk;
 let skyTimerExt=null,skyTimerChecked=!1,skyTimerQueue=[],skySliceGpuMs=null,skyStepsCooldown=0,skyUpdateCount=0;
 window.__SKY_SKY_CACHE__={ok:skyCacheOk,reason:skyCacheReason,w:0,h:0,slices:SKY_SLICES,sliceW:0,steps:skyCacheSteps,tierSteps:skyTierSteps,sliceGpuMs:null,validSlices:0,frozen:!1,bufferW:0,bufferH:0,oldLowResW:0,oldLowResH:0};
@@ -6169,7 +6164,7 @@ s("Warming clouds…"),await rl();
 if(skyCacheOk){
   try{
     const _db=n.getDrawingBufferSize(new je);
-    skyCacheW=Math.max(1792,Math.min(3840,Math.round(_db.x*1.42*skyTierScale/64)*64)); /* FPS-optimized restore: 1.42x cache width (was widened to 1.92x); 1 slice/frame cadence unchanged */
+    skyCacheW=Math.max(896,Math.min(1920,Math.round(_db.x*0.72*skyTierScale/64)*64)); /* Half-res cloud cache + halved raymarch steps + blue-noise TAA for 60 FPS */
     skyCacheH=Math.round(skyCacheW*(SKY_ELEV_MAX-SKY_ELEV_MIN)/6.28318530718/8)*8;
     skyRTs[0].setSize(skyCacheW,skyCacheH);
     skyRTs[1].setSize(skyCacheW,skyCacheH);
@@ -6177,21 +6172,26 @@ if(skyCacheOk){
     const _prevRT=n.getRenderTarget(),_prevClear=n.autoClear,_prevShadow=n.shadowMap.needsUpdate;
     for(const _crt of skyRTs){n.setRenderTarget(_crt);n.clear(!0,!1,!1)}
     n.autoClear=!1;n.shadowMap.needsUpdate=!1;
-    skyCacheMat.uniforms.uHistoryTex.value=skyRTs[1].texture;
-    skyCacheMat.uniforms.uBlend.value=0;
-    skyCacheMat.uniforms.uCloudSteps.value=skyCacheSteps;
-    skyCacheMat.uniforms.uJitterUv.value.set(0,0);
-    for(let k=0;k<SKY_SLICES;k++){
-      const _rt=skyRTs[0];
-      const _x0=Math.floor(k*skyCacheW/SKY_SLICES),_x1=Math.floor((k+1)*skyCacheW/SKY_SLICES);
-      _rt.scissor.set(_x0,0,_x1-_x0,skyCacheH);
-      _rt.scissorTest=!0;
-      n.setRenderTarget(_rt);
-      n.render(skyCacheScene,skyCam);
-      skySliceSrc[k]=0;skySliceValid[k]=1;skySliceAge[k]=0;skyUpdateCount++;
+    const _prefillBlends=[0,0.5,0.67,0.75];
+    for(let _p=0;_p<_prefillBlends.length;_p++){
+      const _parity=_p&1,_rt=skyRTs[_parity],_cyc=_p+1;
+      const _r2x=((_cyc*0.7548776662)%1)-0.5,_r2y=((_cyc*0.5698402909)%1)-0.5;
+      skyCacheMat.uniforms.uHistoryTex.value=skyRTs[1-_parity].texture;
+      skyCacheMat.uniforms.uBlend.value=_prefillBlends[_p];
+      skyCacheMat.uniforms.uCloudSteps.value=skyCacheSteps;
+      skyCacheMat.uniforms.uJitterUv.value.set(_p===0?0:_r2x*0.32/skyCacheW,_p===0?0:_r2y*0.32/skyCacheH);
+      skyCacheMat.uniforms.uSliceCycle.value=_cyc;
+      for(let k=0;k<SKY_SLICES;k++){
+        const _x0=Math.floor(k*skyCacheW/SKY_SLICES),_x1=Math.floor((k+1)*skyCacheW/SKY_SLICES);
+        _rt.scissor.set(_x0,0,_x1-_x0,skyCacheH);
+        _rt.scissorTest=!0;
+        n.setRenderTarget(_rt);
+        n.render(skyCacheScene,skyCam);
+        skySliceSrc[k]=_parity;skySliceValid[k]=1;skySliceAge[k]=0;skySliceCycle[k]=_cyc;skyUpdateCount++;
+      }
+      _rt.scissorTest=!1;
+      _rt.scissor.set(0,0,skyCacheW,skyCacheH);
     }
-    skyRTs[0].scissorTest=!1;
-    skyRTs[0].scissor.set(0,0,skyCacheW,skyCacheH);
     n.setRenderTarget(_prevRT);n.autoClear=_prevClear;n.shadowMap.needsUpdate=_prevShadow;
     window.__SKY_SKY_CACHE__.w=skyCacheW;
     window.__SKY_SKY_CACHE__.h=skyCacheH;
@@ -6320,10 +6320,10 @@ ${xi}
       // honest ground right up to the authored boundary, like any
       // engine viewport; only the far rim hazes out.
       float edgeDist = 62.0 - max(abs(vGroundXZ.x), abs(vGroundXZ.y));
-      float edgeHaze = (1.0 - smoothstep(0.0, 16.0, edgeDist)) *
-                       smoothstep(24.0, 56.0, camDist);
+      float edgeHaze = (1.0 - smoothstep(0.0, 18.0, edgeDist)) *
+                       smoothstep(22.0, 56.0, camDist);
       if (edgeHaze > 0.003) {
-        vec3 mistGround = mix(diffuseColor.rgb, vec3(0.145, 0.205, 0.190), 0.82);
+        vec3 mistGround = mix(diffuseColor.rgb, vec3(0.32, 0.44, 0.56), 0.80);
         diffuseColor.rgb = mix(diffuseColor.rgb, mistGround, edgeHaze * 0.88);
       }
       `),R.fragmentShader=R.fragmentShader.replace("#include <normal_fragment_maps>",`
@@ -6367,7 +6367,7 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
   let _validSlices=0;
   for(let k=0;k<SKY_SLICES;k++)if(skySliceValid[k]>0.5)_validSlices++;
   if(_cacheActive){
-    const _desiredW=Math.max(1792,Math.min(3840,Math.round(J.x*1.42*skyTierScale/64)*64));
+    const _desiredW=Math.max(896,Math.min(1920,Math.round(J.x*0.72*skyTierScale/64)*64));
     if(!skyCacheW||Math.abs(_desiredW-skyCacheW)/skyCacheW>0.35){
       skyCacheW=_desiredW;
       skyCacheH=Math.round(skyCacheW*(SKY_ELEV_MAX-SKY_ELEV_MIN)/6.28318530718/8)*8;
@@ -6435,10 +6435,14 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
         _rt.scissor.set(_x0,0,_x1-_x0,skyCacheH);
         _rt.scissorTest=!0;
         skyCacheMat.uniforms.uHistoryTex.value=skyRTs[1-_parity].texture;
-        skyCacheMat.uniforms.uBlend.value=_wasValid?(skySliceAge[k]>36?0.45:0.72):0;
+        skyCacheMat.uniforms.uBlend.value=_wasValid?(skySliceAge[k]>36?0.60:0.84):0;
         skyCacheMat.uniforms.uCloudSteps.value=skyCacheSteps;
-        const _jit=[[0.07,0.07],[-0.07,-0.07],[0.07,-0.07],[-0.07,0.07]][(skyUpdateCount+k)%4];
-        skyCacheMat.uniforms.uJitterUv.value.set(_jit[0]/skyCacheW,_jit[1]/skyCacheH);
+        skySliceCycle[k]+=1;
+        skyCacheMat.uniforms.uSliceCycle.value=skySliceCycle[k];
+        const _cyc=skySliceCycle[k];
+        const _r2x=((_cyc*0.7548776662)%1)-0.5;
+        const _r2y=((_cyc*0.5698402909)%1)-0.5;
+        skyCacheMat.uniforms.uJitterUv.value.set(_r2x*0.32/skyCacheW,_r2y*0.32/skyCacheH);
         n.setRenderTarget(_rt);
         n.render(skyCacheScene,skyCam);
         _rt.scissorTest=!1;
@@ -6481,8 +6485,8 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
       // look; cut steps only if a slice still costs over 2ms.
       if(skyStepsCooldown>0)skyStepsCooldown--;
       if(skySliceGpuMs!=null&&skyStepsCooldown<=0){
-        const _targetSteps=Math.max(11,skyTierSteps-4);
-        if(skySliceGpuMs>2&&skyCacheSteps>10){skyCacheSteps-=2;skyStepsCooldown=240}
+        const _targetSteps=Math.max(6,Math.round(skyTierSteps*0.8));
+        if(skySliceGpuMs>2&&skyCacheSteps>5){skyCacheSteps-=1;skyStepsCooldown=240}
         else if(skySliceGpuMs<0.85&&skyCacheSteps<_targetSteps){skyCacheSteps+=1;skyStepsCooldown=240}
       }
       _validSlices=0;
@@ -6516,7 +6520,7 @@ w.position.copy(ie);
     if(!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.shadow))n.shadowMap.needsUpdate=!0;
   }
 }
-if(Fe%f===0&&(_sys.flora||_sys.world)&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.shadow))n.shadowMap.needsUpdate=!0;if(_sys.water)Ie.update(R,le,J.x,J.y);let _e3=performance.now();let _gv=0,_gt=0;for(let ke=0;_sys.grass&&ke<ct.length;ke++){let Ve=$e[ke],{cx:Bt,cz:P,chunkSpan:A,meadowSpan:Q}=Ve,te=Bt*A-Q/2,ne=P*A-Q/2;if(ct[ke].position.x!==te||ct[ke].position.z!==ne){ct[ke].position.set(te,0,ne);ct[ke].updateMatrix()}let ge=Ge.position.x,_e=Ge.position.z,N=te+A,V=ne+A,ee=ge<te?te-ge:ge>N?ge-N:0,O=_e<ne?ne-_e:_e>V?_e-V:0,H=Math.max(Math.abs(ge-te),Math.abs(ge-N)),G=Math.max(Math.abs(_e-ne),Math.abs(_e-V)),oe=Math.hypot(ee,O),se=Math.hypot(H,G);ct[ke].visible=oe<=Ve.maxDist&&se>=Ve.minDist&&!(Ve.tag==="horizon"&&r>=3)&&!(i&&(Ve.tag==="horizon"||Ve.tag==="far"));if(ct[ke].visible&&tt.visible){_gv++;_gt+=ct[ke].count*(Ve.tris||0)}}window.__SKY_GRASS__={visibleChunks:_gv,totalChunks:ct.length,submittedTris:Math.round(_gt)};let _et=window.__SKY_ENV_TIMING__||(window.__SKY_ENV_TIMING__={});_et.setupMs=(_e1-_e0)-(_ef1-_ef0);_et.floraMs=_ef1-_ef0;_et.waterPassMs=_e2-_e1;_et.waterUniformMs=_e3-_e2;_et.grassWrapMs=performance.now()-_e3},setQualityTier(R){r=Math.max(0,Math.min(7,Math.round(R))),u=XK[r];for(let Ge=0;Ge<ct.length;Ge++){let Ne=$e[Ge];ct[Ge].count=Math.max(1,Math.round(Ne.capacity*u[Ne.tag]*(i?0.12:1)))}M.uniforms.uCloudSteps.value=[18,18,17,16,16,15,15,14][r],skyTierSteps=M.uniforms.uCloudSteps.value,skyTierScale=[1,1,0.92,0.85,0.78,0.72,0.66,0.6][r],skyCacheSteps=Math.max(11,skyTierSteps-4),skyStepsCooldown=0,c=[4,4,5,5,6,6,7,8][r],f=i?Number.MAX_SAFE_INTEGER:[12,12,14,16,18,20,24,28][r]; /* FPS-optimized restore: staggered water (refr/refl on c-frame cycle) + shadow cadence cuts */D.uStreakAmt.value=[1,1,1,0.85,0.7,0.5,0.35,0.2][r];let _sm=[1536,1536,1408,1280,1280,1152,1024,1024][r];if(v.shadow.mapSize.x!==_sm){v.shadow.mapSize.set(_sm,_sm);if(v.shadow.map){v.shadow.map.dispose();v.shadow.map=null}n.shadowMap.needsUpdate=!0}},dispose(){n.shadowMap.autoUpdate=!0,w.removeFromParent(),wc.removeFromParent(),skyCompMat.dispose(),skyCacheMat.dispose(),skyCacheMesh.geometry.dispose(),skyRTs[0].dispose(),skyRTs[1].dispose(),_.dispose(),M.dispose(),m.dispose(),x.dispose(),E.dispose(),S.dispose(),I.dispose(),q.dispose(),X.removeFromParent(),T.dispose(),z.dispose(),L.map.dispose(),L.normalMap.dispose(),L.roughnessMap.dispose(),U.map.dispose(),U.normalMap.dispose(),Ie.dispose(),De.dispose(),Re.dispose(),j=!0;for(let R of ct)R.removeFromParent(),R.dispose();tt.removeFromParent();for(let R of Ct)R.dispose();for(let R of ft)R.dispose();for(let R of K)R.dispose();b.removeFromParent(),b.dispose(),v.removeFromParent(),v.dispose(),e.environment=null,g?.dispose(),e.fog=null}}}var we=o(ar(),1),N6=new Set(["Baseplate","DirtFloor","Grid","World"]),Are=[{label:"Box",icon:el,id:"box"},{label:"Baseplate",icon:cs,id:"baseplate"}],Cre=[{id:"select",label:"Select",icon:Um},{id:"translate",label:"Translate",icon:Fm},{id:"rotate",label:"Rotate",icon:zm},{id:"scale",label:"Scale",icon:Om}],O6=new B,U6=new B,ZK=new B,KK=new je;function Lre(){try{let t=document.createElement("canvas").getContext("webgl2");if(!t)return!0;let n=t.getExtension("WEBGL_debug_renderer_info"),a=n?n.UNMASKED_RENDERER_WEBGL:t.RENDERER,i=String(t.getParameter(a));return t.getExtension("WEBGL_lose_context")?.loseContext(),/SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(i)}catch{return!1}}function Rre(e){window.__skyStatus?.(e)}function Ire(){window.__skyReady?.()}function Vm(e){window.__skyShowError?.(e)}function Dre(e,t){let n=e;while(n){if(n===t)return!0;n=n.parent}return!1}function sv(e){let t=e.clone(!1);if(t.userData={...e.userData},t instanceof Me){if(t.geometry=t.geometry.clone(),Array.isArray(t.material))t.material=t.material.map((n)=>n.clone());else if(t.material)t.material=t.material.clone()}for(let n of e.children){if(n.userData?.isSelectionOutline)continue;t.add(sv(n))}return t}function F6(e){let t=Math.max(16,window.innerWidth-e.w-16),n=Math.max(48,window.innerHeight-e.h-16);return{x:Math.min(Math.max(16,e.x),t),y:Math.min(Math.max(48,e.y),n)}}function B6(){let e=Qe.useRef(null),t=Qe.useRef(null),n=Qe.useRef(new Ru),a=Qe.useRef(null),i=Qe.useRef(null),s=Qe.useRef(null),r=Qe.useRef(null),u=Qe.useRef(null),c=Qe.useRef(new Gn),f=Qe.useRef({w:!1,a:!1,s:!1,d:!1," ":!1,shift:!1,arrowup:!1,arrowdown:!1}),d=Qe.useRef(!1),p=Qe.useRef(!1),h=Qe.useRef(!1),g=Qe.useRef(0),y=Qe.useRef(0),b=Qe.useRef(0),v=Qe.useRef(null),m=Qe.useRef(null),x=Qe.useRef(()=>{}),[_,M]=Qe.useState("select"),[,w]=Qe.useState([]),[E,S]=Qe.useState(null),[T,L]=Qe.useState([]),[U,D]=Qe.useState(["System initialized."]),[z,X]=Qe.useState(0),[I,q]=Qe.useState(0),[Z,W]=Qe.useState(!1),[le,J]=Qe.useState({position:new B(0,0,0),rotation:new Ca(0,0,0),scale:new B(1,1,1)}),[ie,me]=Qe.useState({hierarchy:{floating:!1,docked:"left",lastDocked:"left",x:80,y:60,w:220,h:300},inspector:{floating:!1,docked:"right",lastDocked:"right",x:800,y:60,w:256,h:400},console:{floating:!1,docked:"bottom",lastDocked:"bottom",x:20,y:400,w:600,h:160}}),[Ce,re]=Qe.useState(null),[ye,Ie]=Qe.useState(null),[De,We]=Qe.useState(null),[He,ct]=Qe.useState(!1),[$e,tt]=Qe.useState({hierarchy:!0,inspector:!0,console:!0}),[Ct,ft]=Qe.useState(!0),[K,j]=Qe.useState({position:!0,rotation:!0,scale:!0}),[fe,he]=Qe.useState({}),[ue,Le]=Qe.useState(null),de=Qe.useCallback((N)=>{D((V)=>[...V.slice(-19),`[${new Date().toLocaleTimeString()}] ${N}`])},[]),Re=Qe.useCallback(()=>{w([...c.current.children])},[]);Qe.useEffect(()=>{v.current=E},[E]);let Fe=Qe.useCallback((N)=>{if(r.current)r.current.parent?.remove(r.current),r.current.geometry.dispose(),r.current.material.dispose(),r.current=null;if(N&&N instanceof Me){let V=new Ix(N.geometry,20),ee=new Xs({color:3900150}),O=new Zo(V,ee);O.userData.isSelectionOutline=!0,N.add(O),r.current=O}},[]),R=Qe.useCallback((N)=>{J({position:N.position.clone(),rotation:N.rotation.clone(),scale:N.scale.clone()})},[]),Ge=Qe.useCallback(()=>{let N=v.current;if(!N)return;if(N6.has(N.name)){de(`Cannot delete system object: ${N.name}`);return}s.current?.detach(),N.removeFromParent(),Re(),S(null),de(`Deleted: ${N.uuid.slice(0,6)}`)},[de,Re]),Ne=Qe.useCallback(()=>{let N=v.current;if(!N)return;u.current=sv(N),de(`Copied: ${N.uuid.slice(0,6)}`)},[de]),Ye=Qe.useCallback(()=>{let N=u.current;if(!N)return;let V=sv(N);V.position.x+=0.5,V.position.z+=0.5,c.current.add(V),Re(),S(V),de(`Pasted: ${V.uuid.slice(0,6)}`)},[de,Re]),ve=Qe.useCallback(()=>{let N=v.current;if(!N)return;let V=sv(N);V.position.x+=0.5,V.position.z+=0.5,(N.parent&&N.parent!==n.current?N.parent:c.current).add(V),Re(),S(V),de(`Duplicated: ${V.uuid.slice(0,6)}`)},[de,Re]),rt=Qe.useCallback((N)=>{L((V)=>[...V,{uuid:N.uuid,pos:N.position.clone(),rot:N.rotation.clone(),scale:N.scale.clone()}])},[]),ke=Qe.useCallback(()=>{if(T.length===0)return;let N=T[T.length-1],V=n.current.getObjectByProperty("uuid",N.uuid);if(V)V.position.copy(N.pos),V.rotation.copy(N.rot),V.scale.copy(N.scale),R(V),S(V),L((ee)=>ee.slice(0,-1)),de("Undo action")},[T,R,de]);Qe.useEffect(()=>{x.current=ke},[ke]);let Ve=(N)=>{
+if(Fe%f===0&&(_sys.flora||_sys.world)&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.shadow))n.shadowMap.needsUpdate=!0;if(_sys.water)Ie.update(R,le,J.x,J.y);let _e3=performance.now();let _gv=0,_gt=0;for(let ke=0;_sys.grass&&ke<ct.length;ke++){let Ve=$e[ke],{cx:Bt,cz:P,chunkSpan:A,meadowSpan:Q}=Ve,te=Bt*A-Q/2,ne=P*A-Q/2;if(ct[ke].position.x!==te||ct[ke].position.z!==ne){ct[ke].position.set(te,0,ne);ct[ke].updateMatrix()}let ge=Ge.position.x,_e=Ge.position.z,N=te+A,V=ne+A,ee=ge<te?te-ge:ge>N?ge-N:0,O=_e<ne?ne-_e:_e>V?_e-V:0,H=Math.max(Math.abs(ge-te),Math.abs(ge-N)),G=Math.max(Math.abs(_e-ne),Math.abs(_e-V)),oe=Math.hypot(ee,O),se=Math.hypot(H,G);ct[ke].visible=oe<=Ve.maxDist&&se>=Ve.minDist&&!(Ve.tag==="horizon"&&r>=3)&&!(i&&(Ve.tag==="horizon"||Ve.tag==="far"));if(ct[ke].visible&&tt.visible){_gv++;_gt+=ct[ke].count*(Ve.tris||0)}}window.__SKY_GRASS__={visibleChunks:_gv,totalChunks:ct.length,submittedTris:Math.round(_gt)};let _et=window.__SKY_ENV_TIMING__||(window.__SKY_ENV_TIMING__={});_et.setupMs=(_e1-_e0)-(_ef1-_ef0);_et.floraMs=_ef1-_ef0;_et.waterPassMs=_e2-_e1;_et.waterUniformMs=_e3-_e2;_et.grassWrapMs=performance.now()-_e3},setQualityTier(R){r=Math.max(0,Math.min(7,Math.round(R))),u=XK[r];for(let Ge=0;Ge<ct.length;Ge++){let Ne=$e[Ge];ct[Ge].count=Math.max(1,Math.round(Ne.capacity*u[Ne.tag]*(i?0.12:1)))}M.uniforms.uCloudSteps.value=[9,9,9,8,8,8,7,7][r],skyTierSteps=M.uniforms.uCloudSteps.value,skyTierScale=[1,1,0.92,0.85,0.78,0.72,0.66,0.6][r],skyCacheSteps=Math.max(6,Math.round(skyTierSteps*0.8)),skyStepsCooldown=0,c=[4,4,5,5,6,6,7,8][r],f=i?Number.MAX_SAFE_INTEGER:[12,12,14,16,18,20,24,28][r]; /* FPS-optimized restore: staggered water (refr/refl on c-frame cycle) + shadow cadence cuts */D.uStreakAmt.value=[1,1,1,0.85,0.7,0.5,0.35,0.2][r];let _sm=[1536,1536,1408,1280,1280,1152,1024,1024][r];if(v.shadow.mapSize.x!==_sm){v.shadow.mapSize.set(_sm,_sm);if(v.shadow.map){v.shadow.map.dispose();v.shadow.map=null}n.shadowMap.needsUpdate=!0}},dispose(){n.shadowMap.autoUpdate=!0,w.removeFromParent(),wc.removeFromParent(),skyCompMat.dispose(),skyCacheMat.dispose(),skyCacheMesh.geometry.dispose(),skyRTs[0].dispose(),skyRTs[1].dispose(),_.dispose(),M.dispose(),m.dispose(),x.dispose(),bnTex.dispose(),E.dispose(),S.dispose(),I.dispose(),q.dispose(),X.removeFromParent(),T.dispose(),z.dispose(),L.map.dispose(),L.normalMap.dispose(),L.roughnessMap.dispose(),U.map.dispose(),U.normalMap.dispose(),Ie.dispose(),De.dispose(),Re.dispose(),j=!0;for(let R of ct)R.removeFromParent(),R.dispose();tt.removeFromParent();for(let R of Ct)R.dispose();for(let R of ft)R.dispose();for(let R of K)R.dispose();b.removeFromParent(),b.dispose(),v.removeFromParent(),v.dispose(),e.environment=null,g?.dispose(),e.fog=null}}}var we=o(ar(),1),N6=new Set(["Baseplate","DirtFloor","Grid","World"]),Are=[{label:"Box",icon:el,id:"box"},{label:"Baseplate",icon:cs,id:"baseplate"}],Cre=[{id:"select",label:"Select",icon:Um},{id:"translate",label:"Translate",icon:Fm},{id:"rotate",label:"Rotate",icon:zm},{id:"scale",label:"Scale",icon:Om}],O6=new B,U6=new B,ZK=new B,KK=new je;function Lre(){try{let t=document.createElement("canvas").getContext("webgl2");if(!t)return!0;let n=t.getExtension("WEBGL_debug_renderer_info"),a=n?n.UNMASKED_RENDERER_WEBGL:t.RENDERER,i=String(t.getParameter(a));return t.getExtension("WEBGL_lose_context")?.loseContext(),/SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(i)}catch{return!1}}function Rre(e){window.__skyStatus?.(e)}function Ire(){window.__skyReady?.()}function Vm(e){window.__skyShowError?.(e)}function Dre(e,t){let n=e;while(n){if(n===t)return!0;n=n.parent}return!1}function sv(e){let t=e.clone(!1);if(t.userData={...e.userData},t instanceof Me){if(t.geometry=t.geometry.clone(),Array.isArray(t.material))t.material=t.material.map((n)=>n.clone());else if(t.material)t.material=t.material.clone()}for(let n of e.children){if(n.userData?.isSelectionOutline)continue;t.add(sv(n))}return t}function F6(e){let t=Math.max(16,window.innerWidth-e.w-16),n=Math.max(48,window.innerHeight-e.h-16);return{x:Math.min(Math.max(16,e.x),t),y:Math.min(Math.max(48,e.y),n)}}function B6(){let e=Qe.useRef(null),t=Qe.useRef(null),n=Qe.useRef(new Ru),a=Qe.useRef(null),i=Qe.useRef(null),s=Qe.useRef(null),r=Qe.useRef(null),u=Qe.useRef(null),c=Qe.useRef(new Gn),f=Qe.useRef({w:!1,a:!1,s:!1,d:!1," ":!1,shift:!1,arrowup:!1,arrowdown:!1}),d=Qe.useRef(!1),p=Qe.useRef(!1),h=Qe.useRef(!1),g=Qe.useRef(0),y=Qe.useRef(0),b=Qe.useRef(0),v=Qe.useRef(null),m=Qe.useRef(null),x=Qe.useRef(()=>{}),[_,M]=Qe.useState("select"),[,w]=Qe.useState([]),[E,S]=Qe.useState(null),[T,L]=Qe.useState([]),[U,D]=Qe.useState(["System initialized."]),[z,X]=Qe.useState(0),[I,q]=Qe.useState(0),[Z,W]=Qe.useState(!1),[le,J]=Qe.useState({position:new B(0,0,0),rotation:new Ca(0,0,0),scale:new B(1,1,1)}),[ie,me]=Qe.useState({hierarchy:{floating:!1,docked:"left",lastDocked:"left",x:80,y:60,w:220,h:300},inspector:{floating:!1,docked:"right",lastDocked:"right",x:800,y:60,w:256,h:400},console:{floating:!1,docked:"bottom",lastDocked:"bottom",x:20,y:400,w:600,h:160}}),[Ce,re]=Qe.useState(null),[ye,Ie]=Qe.useState(null),[De,We]=Qe.useState(null),[He,ct]=Qe.useState(!1),[$e,tt]=Qe.useState({hierarchy:!0,inspector:!0,console:!0}),[Ct,ft]=Qe.useState(!0),[K,j]=Qe.useState({position:!0,rotation:!0,scale:!0}),[fe,he]=Qe.useState({}),[ue,Le]=Qe.useState(null),de=Qe.useCallback((N)=>{D((V)=>[...V.slice(-19),`[${new Date().toLocaleTimeString()}] ${N}`])},[]),Re=Qe.useCallback(()=>{w([...c.current.children])},[]);Qe.useEffect(()=>{v.current=E},[E]);let Fe=Qe.useCallback((N)=>{if(r.current)r.current.parent?.remove(r.current),r.current.geometry.dispose(),r.current.material.dispose(),r.current=null;if(N&&N instanceof Me){let V=new Ix(N.geometry,20),ee=new Xs({color:3900150}),O=new Zo(V,ee);O.userData.isSelectionOutline=!0,N.add(O),r.current=O}},[]),R=Qe.useCallback((N)=>{J({position:N.position.clone(),rotation:N.rotation.clone(),scale:N.scale.clone()})},[]),Ge=Qe.useCallback(()=>{let N=v.current;if(!N)return;if(N6.has(N.name)){de(`Cannot delete system object: ${N.name}`);return}s.current?.detach(),N.removeFromParent(),Re(),S(null),de(`Deleted: ${N.uuid.slice(0,6)}`)},[de,Re]),Ne=Qe.useCallback(()=>{let N=v.current;if(!N)return;u.current=sv(N),de(`Copied: ${N.uuid.slice(0,6)}`)},[de]),Ye=Qe.useCallback(()=>{let N=u.current;if(!N)return;let V=sv(N);V.position.x+=0.5,V.position.z+=0.5,c.current.add(V),Re(),S(V),de(`Pasted: ${V.uuid.slice(0,6)}`)},[de,Re]),ve=Qe.useCallback(()=>{let N=v.current;if(!N)return;let V=sv(N);V.position.x+=0.5,V.position.z+=0.5,(N.parent&&N.parent!==n.current?N.parent:c.current).add(V),Re(),S(V),de(`Duplicated: ${V.uuid.slice(0,6)}`)},[de,Re]),rt=Qe.useCallback((N)=>{L((V)=>[...V,{uuid:N.uuid,pos:N.position.clone(),rot:N.rotation.clone(),scale:N.scale.clone()}])},[]),ke=Qe.useCallback(()=>{if(T.length===0)return;let N=T[T.length-1],V=n.current.getObjectByProperty("uuid",N.uuid);if(V)V.position.copy(N.pos),V.rotation.copy(N.rot),V.scale.copy(N.scale),R(V),S(V),L((ee)=>ee.slice(0,-1)),de("Undo action")},[T,R,de]);Qe.useEffect(()=>{x.current=ke},[ke]);let Ve=(N)=>{
   // Add object (Box / Baseplate), engine-style: spawns in front of
   // the camera wherever the camera is -- on the authored terrain
   // it rests on the ground, out in the void it hangs at view
