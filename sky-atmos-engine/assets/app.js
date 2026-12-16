@@ -5599,18 +5599,6 @@ varying vec3 vCubeLocalNormal;
     }
 #endif
 
-    // Compact, non-blown-out circumsolar glow + shrunk crisp solar disc so sky stays rich blue
-    float sunDisc = 0.0;
-#if !defined(SKY_NO_SUN) && !defined(SKY_CACHE_PASS)
-    if (sunDot > 0.80) {
-      float mieWide = pow(posSunDot, 22.0) * 0.032;
-      float mieTight = pow(posSunDot, 160.0) * 0.18;
-      float sunCorona = pow(posSunDot, 680.0) * 0.95;
-      sunDisc = smoothstep(0.999935, 0.999985, sunDot) * 14.0;
-      skyCol += sunWarmHaze * (mieWide + mieTight + sunCorona);
-    }
-#endif
-
     float transmittance = 1.0;
 
     if (up > 0.012) {
@@ -5745,23 +5733,34 @@ varying vec3 vCubeLocalNormal;
     }
 
 #if !defined(SKY_NO_SUN) && !defined(SKY_CACHE_PASS)
-    // Optical 6-directional starburst diffraction rays anchored cleanly to the compact sun core
-    if (sunDot > 0.82) {
+    // Photorealistic limb-softened solar disc + smooth HDR optical aureole + atmospheric Mie scatter
+    if (sunDot > 0.20) {
       vec3 sunRefUp = abs(uSunDir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
       vec3 sunRight = normalize(cross(sunRefUp, uSunDir));
       vec3 sunUp = cross(uSunDir, sunRight);
       vec2 sunOff = vec2(dot(dir, sunRight), dot(dir, sunUp));
-      float sunAngDist = length(sunOff);
-      float sunAngle = atan(sunOff.y, sunOff.x);
-      float starHex = abs(cos(3.0 * (sunAngle + 0.18)));
-      float starSpikes = pow(starHex, 48.0) * exp(-sunAngDist * 22.0);
-      float starSoft = pow(starHex, 14.0) * exp(-sunAngDist * 40.0) * 0.35;
-      float starRays = (starSpikes + starSoft) * smoothstep(0.82, 0.992, sunDot);
-      skyCol += vec3(1.0, 0.95, 0.84) * starRays * (0.18 + 0.82 * transmittance) * 0.95;
+      float ang = length(sunOff);
+      float elevWarm = 1.0 - smoothstep(0.02, 0.30, max(uSunDir.y, 0.0));
+      float discHorizon = smoothstep(-0.015, 0.010, up);
+      float glowHorizon = smoothstep(-0.10, 0.02, up);
+      float discMask = (1.0 - smoothstep(0.0038, 0.0062, ang)) * discHorizon;
+      float limbU = min(ang / 0.0062, 1.0);
+      float limbDark = pow(max(0.0, 1.0 - limbU * limbU), 0.34);
+      float sunDisc = discMask * (14.0 + 10.0 * limbDark);
+      float aureoleCore = (11.5 / pow(1.0 + pow(ang / 0.0070, 2.0), 1.65)) * discHorizon;
+      float aureoleMid = (2.4 / pow(1.0 + pow(ang / 0.020, 2.0), 1.65)) * glowHorizon;
+      float mieTight = (0.48 / pow(1.0 + pow(ang / 0.055, 2.0), 1.55)) * smoothstep(0.20, 0.45, sunDot) * glowHorizon;
+      float mieWide = exp(-ang * 5.0) * 0.075 * smoothstep(0.20, 0.55, sunDot) * glowHorizon;
+      vec3 discCol = mix(vec3(1.0, 0.98, 0.93), vec3(1.0, 0.88, 0.68), elevWarm);
+      vec3 coreCol = mix(vec3(1.02, 0.97, 0.88), vec3(1.05, 0.86, 0.60), elevWarm);
+      vec3 midCol = mix(vec3(1.00, 0.94, 0.84), vec3(1.04, 0.82, 0.54), elevWarm);
+      vec3 tightCol = mix(vec3(0.86, 0.90, 0.98), vec3(1.00, 0.80, 0.55), elevWarm);
+      vec3 wideCol = mix(vec3(0.65, 0.82, 1.05), vec3(0.96, 0.78, 0.58), elevWarm);
+      float sunOcc = pow(transmittance, 1.35);
+      skyCol += discCol * sunDisc * sunOcc +
+        (coreCol * aureoleCore + midCol * aureoleMid + tightCol * mieTight + wideCol * mieWide) * transmittance;
     }
 #endif
-
-    skyCol += vec3(1.0, 0.97, 0.90) * sunDisc * transmittance;
 #ifdef SKY_CACHE_PASS
     // Smooth blend with this slice's previous refresh (same sky-space
     // texel, no reprojection): jitter phases average out, cloud edges
@@ -5907,30 +5906,34 @@ varying vec3 vCubeLocalNormal;
     vec3 skyCol = liveSky(dir, up, sunDot) * transmittance +
                   cache.rgb * cacheWeight;
     // Sun/glare live every frame at full resolution (measured ~0ms):
-    // mie glow, corona, disc and starburst never lag; cached cloud
-    // transmittance occludes them exactly as the direct sky did.
-    vec3 sunWarmHaze = vec3(1.02, 0.94, 0.80);
-    if (sunDot > 0.80) {
-      float mieWide = pow(posSunDot, 22.0) * 0.032;
-      float mieTight = pow(posSunDot, 160.0) * 0.18;
-      float sunCorona = pow(posSunDot, 680.0) * 0.95;
-      skyCol += sunWarmHaze * (mieWide + mieTight + sunCorona) * transmittance;
-    }
-    if (sunDot > 0.82) {
+    // photorealistic limb-softened disc + smooth HDR aureole + atmospheric Mie scatter;
+    // cached cloud transmittance occludes them naturally without punching through.
+    if (sunDot > 0.20) {
       vec3 sunRefUp = abs(uSunDir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
       vec3 sunRight = normalize(cross(sunRefUp, uSunDir));
       vec3 sunUp = cross(uSunDir, sunRight);
       vec2 sunOff = vec2(dot(dir, sunRight), dot(dir, sunUp));
-      float sunAngDist = length(sunOff);
-      float sunAngle = atan(sunOff.y, sunOff.x);
-      float starHex = abs(cos(3.0 * (sunAngle + 0.18)));
-      float starSpikes = pow(starHex, 48.0) * exp(-sunAngDist * 22.0);
-      float starSoft = pow(starHex, 14.0) * exp(-sunAngDist * 40.0) * 0.35;
-      float starRays = (starSpikes + starSoft) * smoothstep(0.82, 0.992, sunDot);
-      skyCol += vec3(1.0, 0.95, 0.84) * starRays * (0.18 + 0.82 * transmittance) * 0.95;
+      float ang = length(sunOff);
+      float elevWarm = 1.0 - smoothstep(0.02, 0.30, max(uSunDir.y, 0.0));
+      float discHorizon = smoothstep(-0.015, 0.010, up);
+      float glowHorizon = smoothstep(-0.10, 0.02, up);
+      float discMask = (1.0 - smoothstep(0.0038, 0.0062, ang)) * discHorizon;
+      float limbU = min(ang / 0.0062, 1.0);
+      float limbDark = pow(max(0.0, 1.0 - limbU * limbU), 0.34);
+      float sunDisc = discMask * (14.0 + 10.0 * limbDark);
+      float aureoleCore = (11.5 / pow(1.0 + pow(ang / 0.0070, 2.0), 1.65)) * discHorizon;
+      float aureoleMid = (2.4 / pow(1.0 + pow(ang / 0.020, 2.0), 1.65)) * glowHorizon;
+      float mieTight = (0.48 / pow(1.0 + pow(ang / 0.055, 2.0), 1.55)) * smoothstep(0.20, 0.45, sunDot) * glowHorizon;
+      float mieWide = exp(-ang * 5.0) * 0.075 * smoothstep(0.20, 0.55, sunDot) * glowHorizon;
+      vec3 discCol = mix(vec3(1.0, 0.98, 0.93), vec3(1.0, 0.88, 0.68), elevWarm);
+      vec3 coreCol = mix(vec3(1.02, 0.97, 0.88), vec3(1.05, 0.86, 0.60), elevWarm);
+      vec3 midCol = mix(vec3(1.00, 0.94, 0.84), vec3(1.04, 0.82, 0.54), elevWarm);
+      vec3 tightCol = mix(vec3(0.86, 0.90, 0.98), vec3(1.00, 0.80, 0.55), elevWarm);
+      vec3 wideCol = mix(vec3(0.65, 0.82, 1.05), vec3(0.96, 0.78, 0.58), elevWarm);
+      float sunOcc = pow(transmittance, 1.35);
+      skyCol += discCol * sunDisc * sunOcc +
+        (coreCol * aureoleCore + midCol * aureoleMid + tightCol * mieTight + wideCol * mieWide) * transmittance;
     }
-    float sunDisc = smoothstep(0.999935, 0.999985, sunDot) * 14.0;
-    skyCol += vec3(1.0, 0.97, 0.90) * sunDisc * transmittance;
     float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     ign = fract(ign + floor(uTime * 60.0) * 0.61803398875);
     skyCol += (ign - 0.5) * 0.0017;

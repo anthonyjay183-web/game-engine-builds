@@ -1,0 +1,5 @@
+{
+  "name": "Sky Atmos Engine",
+  "description": "Interactive 3D scene editor with atmospheric sky shader, procedural clouds, planar reflections, and dockable inspector panels.",
+  "requestFramePermissions": []
+}
