@@ -795,7 +795,8 @@
           sky: false, // whole sky mesh (gradient + sun + clouds)
           skyDirect: false, // original full-res sky instead of sky-space cache (Y)
           skyFreeze: false, // pause cache slice updates (composite/blend only)
-          fullCover: false, // full cloud cover simulation (bench phase)
+          coverPct: null, // bench-pinned cloud cover % (null = slider owns it)
+          sliceTimer: false, // bench cover phases: slice GPU timer instead of frame timer
           skyNoGrad: false, // split: atmosphere gradient compiled out (direct)
           skyNoSun: false, // split: sun disc/corona/glare/starburst out (direct)
           clouds: false, // split: cloud raymarch compiled out (direct)
@@ -904,15 +905,13 @@
             var direct = d.software || !(d.skyCacheOk || d.skyLowOk) || flags.skyDirect ||
               flags.skyNoGrad || flags.skyNoSun || flags.clouds || flags.skyNoGrain;
             window.__SKY_SKY_DIRECT__ = direct;
-            // While a fresh dome is building (startup prefill, or the
-            // coverage just toggled to/from overcast) the composite
-            // would show the stale previous dome -- scattered clouds
-            // where the overcast should already be. Show the direct
-            // sky, which carries the new coverage live, until the
-            // epoch dome swaps in (app.js intends this; this apply
-            // runs after env.update and must not override it). Normal
-            // epoch rebuilds keep cacheReady true, so motion/cache
-            // behavior is unchanged frame to frame.
+            // While a fresh dome is building (startup prefill, or a
+            // stale dome after a long direct A/B) show the direct
+            // sky until the epoch dome swaps in (app.js intends
+            // this; this apply runs after env.update and must not
+            // override it). Cover changes keep cacheReady true: the
+            // displayed dome steps cover per epoch swap, so the
+            // slider never drops to the direct raymarch mid-drag.
             var cacheReady = !!(window.__SKY_SKY_CACHE__ &&
               window.__SKY_SKY_CACHE__.ready);
             var showDirect = direct || !cacheReady;
@@ -1065,7 +1064,7 @@
           btnRow.appendChild(b);
           return b;
         }
-        var runBtn = makeBtn('Run FPS culprit test (B) — ~80s');
+        var runBtn = makeBtn('Run FPS culprit test (B) — ~95s');
         var benchQ0Btn = makeBtn('Bench this scene @ locked Q0');
         var msaaBtn = makeBtn('MSAA: …');
         var copyBtn = makeBtn('Copy results');
@@ -1184,7 +1183,12 @@
                     window.__SKY_SKY_CACHE__.sliceW + 'px, 1/frame epoch dome, drift-compensated' +
                     (window.__SKY_SKY_CACHE__.driftAgeMs != null
                       ? ' ' + window.__SKY_SKY_CACHE__.driftAgeMs + 'ms' : '') + ')' +
-                    (window.__SKY_SKY_CACHE__.coverTarget ? ', FULL COVER' : '') +
+                    (window.__SKY_SKY_CACHE__.coverTargetPct != null
+                      ? ', cover ' + window.__SKY_SKY_CACHE__.coverPct + '% shown / ' +
+                        window.__SKY_SKY_CACHE__.coverTargetPct + '% target' +
+                        (window.__SKY_SKY_CACHE__.coverTransitioning ? ' (transitioning)' : '') +
+                        (window.__SKY_SKY_CACHE__.clearFrozen ? ', CLEAR: slice updates idle' : '')
+                      : '') +
                     ', steps ' + window.__SKY_SKY_CACHE__.steps +
                     ', valid ' + (window.__SKY_SKY_CACHE__.validSlices != null
                       ? window.__SKY_SKY_CACHE__.validSlices : '?') + '/' +
@@ -1313,8 +1317,10 @@
             '   6 grass ' + mark('grass') + '   F grass+trees both ' +
             ((flags.grass && flags.trees) ? 'OFF' : 'on ') + '\n' +
             ' 7 tone mapping ' + mark('tonemap') + '   U editor UI ' + mark('ui') + '\n' +
+            'cloud cover slider (bottom centre): 0% clear / 40% scattered default / 100% overcast;\n' +
+            '  bench sweeps cover 0/50/100% pricing slice ms + FPS at each level\n' +
             'B = auto-benchmark: locks camera + governor, turns one system\n' +
-            'off at a time, ranks them by mean frame-ms saved (~80s, Esc cancels).\n' +
+            'off at a time, ranks them by mean frame-ms saved (~95s, Esc cancels).\n' +
             'Mean ms is primary (median snaps to vsync steps and lies); ' +
             'FPS = 1000/mean.';
         }
@@ -1361,13 +1367,24 @@
 
         // ---- benchmark --------------------------------------------------
         var PHASES = [
-          { id: 'baseline', label: 'Baseline (sky-space cloud cache, everything on)' },
+          // Every phase pins cloud cover (applyPhase defaults it to
+          // the 40% scattered default) so rows compare at one cover
+          // level whatever the slider was left at; the sweep below
+          // then prices cover itself.
+          { id: 'baseline', label: 'Baseline (sky-space cloud cache, 40% scattered, everything on)', settleMs: 1800 },
           { id: 'skyFrozen', label: 'Sky cache frozen (composite/blend only)', diag: true, flags: { skyFreeze: true } },
-          // Full overcast through the cache: settle covers the epoch-dome
-          // rebuild (direct sky shows meanwhile), then measures the
-          // closed-deck slice cost + sun occlusion at locked tier.
-          { id: 'fullCover', label: 'Full cloud cover (cache, sun occluded)', diag: true, flags: { fullCover: true }, settleMs: 2200 },
-          { id: 'skyDirect', label: 'Sky direct full-res (before, uncached ~30 FPS ref)', diag: true, flags: { skyDirect: true } },
+          // Cloud-cover sweep through the cache: 0% clear, 50%,
+          // 100% full overcast. Settle covers the smoothed cover
+          // transition + epoch-stepped dome rebuild; the frame GPU
+          // timer yields to the slice timer (queries cannot nest)
+          // so each level reports real slice ms + mean FPS. This is
+          // where optimization misses show: slice cost growth as
+          // the deck closes, watchdog slice-count stretch, or a
+          // clear sky still paying for raymarch slices.
+          { id: 'cover0', label: 'Cloud cover 0% clear (cache)', diag: true, coverPct: 0, sliceTimer: true, settleMs: 3400 },
+          { id: 'cover50', label: 'Cloud cover 50% (cache)', diag: true, coverPct: 50, sliceTimer: true, settleMs: 3400 },
+          { id: 'fullCover', label: 'Cloud cover 100% full overcast (cache, sun occluded)', diag: true, coverPct: 100, sliceTimer: true, settleMs: 3800 },
+          { id: 'skyDirect', label: 'Sky direct full-res (before, uncached ~30 FPS ref)', diag: true, flags: { skyDirect: true }, settleMs: 1800 },
           { id: 'skyNoGrad', label: 'Sky gradient off (direct)', diag: true, flags: { skyDirect: true, skyNoGrad: true } },
           { id: 'skyNoSun', label: 'Sky sun+glare off (direct)', diag: true, flags: { skyDirect: true, skyNoSun: true } },
           { id: 'clouds', label: 'Sky cloud raymarch off (direct)', diag: true, flags: { skyDirect: true, clouds: true } },
@@ -1399,6 +1416,9 @@
           if (phase && phase.flags) {
             Object.keys(phase.flags).forEach(function (k) { flags[k] = phase.flags[k]; });
           }
+          flags.coverPct = phase && typeof phase.coverPct === 'number'
+            ? phase.coverPct : 40; // scattered default
+          flags.sliceTimer = !!(phase && phase.sliceTimer);
           if (id === 'tonemap') {
             flags.tonemap = true;
             setToneMappingOff(true);
@@ -1438,7 +1458,8 @@
         function measure(ms, state) {
           return new Promise(function (resolve) {
             var deltas = [];
-            var cpu = { dom: [], env: [], render: [], water: [], grassWrap: [], gpu: [] };
+            var cpu = { dom: [], env: [], render: [], water: [], grassWrap: [], gpu: [],
+                        slice: [], slices: [], coverShown: [], clearFrozen: 0, frames: 0 };
             var last = null;
             var start = null;
             var dropped = 0;
@@ -1466,6 +1487,14 @@
                   lastGpuSeq = t.gpuSeq;
                   cpu.gpu.push(t.gpuMs);
                 }
+                var sc = window.__SKY_SKY_CACHE__ || {};
+                cpu.frames++;
+                if (isFinite(sc.sliceGpuMs) && sc.sliceGpuSamples > 0) {
+                  cpu.slice.push(sc.sliceGpuMs);
+                }
+                if (isFinite(sc.slices)) cpu.slices.push(sc.slices);
+                if (isFinite(sc.coverPct)) cpu.coverShown.push(sc.coverPct);
+                if (sc.clearFrozen) cpu.clearFrozen++;
               }
               last = ts;
               if (ts - start >= ms) {
@@ -1584,6 +1613,12 @@
             cpuGrassWrap: median(m.cpu.grassWrap),
             gpuMs: median(m.cpu.gpu),
             gpuSamples: m.cpu.gpu.length,
+            sliceGpuMs: median(m.cpu.slice),
+            sliceSamples: m.cpu.slice.length,
+            slices: median(m.cpu.slices),
+            coverShownPct: median(m.cpu.coverShown),
+            clearFrozenFrac: m.cpu.frames ? m.cpu.clearFrozen / m.cpu.frames : 0,
+            coverPct: typeof phase.coverPct === 'number' ? phase.coverPct : 40,
             unreliable: unreliable,
             diag: !!phase.diag,
             drawCalls: st.drawCalls != null ? st.drawCalls : null,
@@ -1828,24 +1863,85 @@
               fmt(directMs, 2) + 'ms -> sky-space cache ' + fmt(cacheMs, 2) +
               'ms (saves ' + fmt(directMs - cacheMs, 2) + 'ms, same camera/tier).'
             );
-            if (byId.fullCover) {
-              var coverMs = skyMetric(byId.fullCover);
-              var coverFps = 1000 / byId.fullCover.meanMs;
+            // Cloud-cover sweep 0/50/100% (40% scattered = baseline):
+            // mean frame + FPS + slice GPU ms + slice count at each
+            // level, with the optimization misses called out. Slice
+            // ms is the per-frame epoch slice (1/16 or 1/32 dome).
+            var coverSweep = [
+              ['cover0', '0% clear'], ['cover50', '50%'],
+              ['fullCover', '100% full overcast'],
+            ].filter(function (pair) { return byId[pair[0]]; });
+            if (coverSweep.length) {
               lines.push(
-                'Full cloud cover at locked Q' + meta.tier + ' (' + metricName + '): ' +
-                'frame ' + fmt(coverMs, 2) + 'ms vs scattered baseline ' +
-                fmt(cacheMs, 2) + 'ms (delta ' +
-                (coverMs >= cacheMs ? '+' : '') + fmt(coverMs - cacheMs, 2) +
-                'ms), mean ' + fmt(byId.fullCover.meanMs, 2) + 'ms = ' +
-                fmt(coverFps, 1) + ' FPS -- ' +
-                (byId.fullCover.meanMs <= 16.7
-                  ? 'holds 60 FPS under a closed deck.'
-                  : 'over the 16.7ms/60 FPS line under a closed deck; ' +
-                    'slice watchdog stretches the epoch before frames drop.') +
-                ' Sun disc/glare occluded by cached transmittance (judge ' +
-                'look in Sky & Clouds > Overcast).'
+                'Cloud cover sweep at locked Q' + meta.tier +
+                ' (cache path, slider levels; baseline above is 40% scattered):'
               );
-              skyRows.push({ label: 'FULL COVER frame (cache)', ms: coverMs });
+              coverSweep.forEach(function (pair) {
+                var r = byId[pair[0]];
+                var sliceTxt = r.clearFrozenFrac > 0.5
+                  ? 'slice updates IDLE (clear dome frozen, no raymarch paid)'
+                  : isFinite(r.sliceGpuMs)
+                    ? 'slice gpu ~' + fmt(r.sliceGpuMs, 2) + 'ms/frame (' +
+                      fmt(r.slices, 0) + ' slices/epoch)'
+                    : 'slice gpu not measured (no timer samples)';
+                lines.push(
+                  '  cover ' + pair[1] + ': mean ' + fmt(r.meanMs, 2) +
+                  'ms = ' + fmt(r.fps, 1) + ' FPS, ' + sliceTxt +
+                  ', dome showed ' + fmt(r.coverShownPct, 0) + '% cover' +
+                  (r.meanMs <= 16.7 ? ' -- holds 60 FPS.'
+                    : ' -- OVER the 16.7ms/60 FPS line at this cover.')
+                );
+                skyRows.push({
+                  label: 'cover ' + pair[1] + ' frame (' + fmt(r.fps, 0) +
+                    ' FPS, slice ' +
+                    (r.clearFrozenFrac > 0.5 ? 'idle'
+                      : isFinite(r.sliceGpuMs) ? fmt(r.sliceGpuMs, 2) + 'ms' : '?') + ')',
+                  ms: r.meanMs,
+                });
+              });
+              var c0 = byId.cover0, c50 = byId.cover50, c100 = byId.fullCover;
+              if (c0 && c100) {
+                lines.push(
+                  '  cover cost 0% -> 100%: frame ' +
+                  (c100.meanMs >= c0.meanMs ? '+' : '') +
+                  fmt(c100.meanMs - c0.meanMs, 2) + 'ms mean (' +
+                  fmt(c0.fps, 1) + ' -> ' + fmt(c100.fps, 1) + ' FPS)' +
+                  (isFinite(c0.sliceGpuMs) && isFinite(c100.sliceGpuMs)
+                    ? ', slice ' + fmt(c0.sliceGpuMs, 2) + ' -> ' +
+                      fmt(c100.sliceGpuMs, 2) + 'ms'
+                    : '') +
+                  (c50 ? '; 50% sits at ' + fmt(c50.meanMs, 2) + 'ms / ' +
+                    fmt(c50.fps, 1) + ' FPS' : '') + '.'
+                );
+                // Misses this sweep exists to reveal:
+                if (c0.clearFrozenFrac <= 0.5 && isFinite(c0.sliceGpuMs) &&
+                    c0.sliceGpuMs > 0.35) {
+                  lines.push(
+                    '  MISS: 0% clear still pays ~' + fmt(c0.sliceGpuMs, 2) +
+                    'ms/frame of slice raymarch with no clouds to show.'
+                  );
+                }
+                if (isFinite(c0.slices) && isFinite(c100.slices) &&
+                    c100.slices > c0.slices) {
+                  lines.push(
+                    '  NOTE: slice watchdog stretched the epoch ' +
+                    fmt(c0.slices, 0) + ' -> ' + fmt(c100.slices, 0) +
+                    ' slices under full cover (thinner slices, slower ' +
+                    'dome refresh) to protect frame rate.'
+                  );
+                }
+                if (c100.meanMs > 16.7 && c0.meanMs <= 16.7) {
+                  lines.push(
+                    '  MISS: full overcast breaks 60 FPS while clear ' +
+                    'holds it -- closed-deck slice cost is the gap.'
+                  );
+                }
+              }
+              lines.push(
+                '  Sun disc/glare occluded by cached transmittance, ' +
+                'scaling with cover; directional sun dims above 40% ' +
+                '(judge look with the slider / Sky & Clouds > Overcast).'
+              );
             }
             skyRows.push({ label: 'cache slice update (amortized)', ms: sliceMs });
             skyRows.push({ label: 'composite/blend + live sun', ms: compositeMs });
@@ -2103,6 +2199,11 @@
                 var phase = PHASES[i];
                 progress(i + 1, phase.label);
                 applyPhase(phase.id);
+                // Cover-sweep phases price slice ms: the slice GPU
+                // timer cannot nest inside the frame GPU timer, so
+                // the frame timer yields for those phases (mean
+                // frame/FPS still measured from rAF).
+                window.__SKY_GPU_TIMER_ON__ = !phase.sliceTimer;
                 // Settle, then wait for frame times to stabilize so
                 // toggle shader recompiles (shadow/tonemap) finish
                 // before measuring instead of polluting the phase.
@@ -2114,6 +2215,7 @@
                 if (m.deltas.length > 6) results.push(summarize(phase, m, stable));
                 if (state.cancelled) break;
               }
+              window.__SKY_GPU_TIMER_ON__ = true;
               if (!state.cancelled && results.length === PHASES.length) {
                 progress(totalSteps, 'Baseline recheck (drift)');
                 applyPhase('baseline');
@@ -2142,7 +2244,7 @@
               window.__SKY_BENCH_CAM__ = null;
               bench = null;
               window.__SKY_GPU_TIMER_ON__ = open;
-              runBtn.textContent = 'Run FPS culprit test (B) — ~80s';
+              runBtn.textContent = 'Run FPS culprit test (B) — ~95s';
               if (results.length >= 2) {
                 showResults(buildReport(meta, results, drift), meta, state.cancelled);
               } else {
@@ -3215,6 +3317,64 @@
           };
         }
         var SUN_YAW = -0.54; // sun dir (0.48, 0.36, -0.8)
+        // Cloud cover: one percent value drives everything -- the
+        // always-visible slider, the Sky & Clouds Full cover
+        // button, and the Overcast preset. 0% clear, 40% scattered
+        // cumulus (the v14 default look, exact), 100% full
+        // overcast, same 3D clouds throughout. app.js maps percent
+        // to the continuous uCloudCover uniform, smooths it, and
+        // steps the cached dome cover per epoch swap.
+        var COVER_DEFAULT_PCT = 40;
+        var coverSlider = null, coverReadout = null;
+        function coverPct() {
+          return typeof window.__SKY_CLOUD_COVER_PCT__ === 'number'
+            ? window.__SKY_CLOUD_COVER_PCT__ : COVER_DEFAULT_PCT;
+        }
+        function coverCaption(pct) {
+          if (pct <= 0) return 'Cloud cover 0%: clear sky. Slice updates idle once the clear dome swaps in; watch badge FPS.';
+          if (pct >= 100) return 'Cloud cover 100%: closed overcast deck horizon to zenith, sun a dim glow through it. Watch badge FPS + smooth drift; Bench @ Q0 sweeps 0/50/100%.';
+          if (pct === COVER_DEFAULT_PCT) return 'Cloud cover 40%: scattered cumulus (v14 default look).';
+          return 'Cloud cover ' + pct + '%: same 3D clouds, ' +
+            (pct < COVER_DEFAULT_PCT ? 'thinning toward clear.' : 'closing toward overcast.') +
+            ' Watch badge FPS; Bench @ Q0 prices 0/50/100%.';
+        }
+        function syncCoverUI() {
+          var pct = coverPct();
+          if (coverSlider && document.activeElement !== coverSlider &&
+              Number(coverSlider.value) !== pct) {
+            coverSlider.value = String(pct);
+          }
+          if (coverReadout && coverReadout.textContent !== pct + '%') {
+            coverReadout.textContent = pct + '%';
+          }
+          if (typeof coverBtn !== 'undefined' && coverBtn) {
+            var label = 'Full cover: ' + (pct >= 100 ? 'ON' : 'off');
+            if (coverBtn.textContent !== label) coverBtn.textContent = label;
+          }
+        }
+        function setCloudCover(pct, announce) {
+          pct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+          window.__SKY_CLOUD_COVER_PCT__ = pct;
+          window.__SKY_CLOUD_COVER__ = pct >= 100; // legacy boolean
+          syncCoverUI();
+          if (announce && activeScene === 'sky') {
+            caption.textContent = coverCaption(pct);
+          }
+          return pct;
+        }
+        window.__SKY_SET_CLOUD_COVER__ = setCloudCover;
+        // ?cloudcover=0..100 preset (verification / sharing a look);
+        // default is the scattered 40%.
+        (function initCover() {
+          var pct = COVER_DEFAULT_PCT;
+          try {
+            var q = new URLSearchParams(location.search).get('cloudcover');
+            if (q !== null && isFinite(Number(q))) pct = Number(q);
+          } catch (e) {}
+          window.__SKY_CLOUD_COVER_PCT__ =
+            Math.max(0, Math.min(100, Math.round(pct)));
+          window.__SKY_CLOUD_COVER__ = window.__SKY_CLOUD_COVER_PCT__ >= 100;
+        })();
         var PRESETS = {
           grass: [
             { name: 'Close', view: lookView(0, 0.75, 4.6, 0, 0.1, -3),
@@ -3247,25 +3407,25 @@
               caption: 'River: long reflection down the channel and bank blend. No hard water edge or mirror-sharp far bank.' },
           ],
           sky: [
-            { name: 'Sun disc', cover: false, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.37 },
+            { name: 'Sun disc', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.37 },
               caption: 'Sun disc: cloud crossing the sun. Disc/glare must dim through cloud (occlusion), never punch through or dot.' },
-            { name: 'Cloud edge', cover: false, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.62 },
+            { name: 'Cloud edge', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.62 },
               caption: 'Cloud edge: silver lining and edge detail above the sun. Judge soft-but-formed edges vs dotted or shaking cache steps.' },
-            { name: 'Horizon', cover: false, view: { x: 0, y: 2.2, z: 5, yaw: -0.15, pitch: 0.06 },
+            { name: 'Horizon', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: -0.15, pitch: 0.06 },
               caption: 'Horizon: distant cloud band and haze blend where sky would meet the meadow. No seam, banding or slice steps.' },
-            { name: 'Overhead', cover: false, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 1.25 },
+            { name: 'Overhead', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 1.25 },
               caption: 'Overhead: cache elevation stretch at zenith. Judge smearing vs formed cloud tops.' },
-            { name: 'Front-lit', cover: false, view: { x: 0, y: 2.2, z: 5, yaw: 2.6, pitch: 0.35 },
+            { name: 'Front-lit', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: 2.6, pitch: 0.35 },
               caption: 'Front-lit: clouds away from the sun. Judge grey balance — formed and shaded, not flat white or dirty.' },
-            { name: 'Overcast', cover: true, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.37 },
-              caption: 'Overcast: FULL cloud cover simulated. Sun must be a dim glow through the deck, never a punched-through disc; grey-blue formed undersides, no flat white slab, motion still smooth. Badge = FPS under full cover; Bench @ Q0 prices it.' },
+            { name: 'Overcast', cover: 100, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.37 },
+              caption: 'Overcast: cloud cover 100%. Sun must be a dim glow through the deck, never a punched-through disc; grey-blue formed undersides, no flat white slab, motion still smooth. Badge = FPS under full cover; Bench @ Q0 sweeps 0/50/100%.' },
           ],
         };
         var SCENE_CAPTION = {
           grass: 'Grass & Soil — judge near detail, soil contrast and horizon continuity. V = views.',
           trees: 'Trees & Leaves — judge leaf contrast (darker rich, not pale/black). V = views.',
           water: 'Water & Reflections — judge reflection sharpness where the eye sees it. V = views.',
-          sky: 'Sky & Clouds — judge sun occlusion, smooth cloud drift, no dotted/shaking clouds. Overcast = full cover. V = views.',
+          sky: 'Sky & Clouds — judge sun occlusion, smooth cloud drift, no dotted/shaking clouds. Cloud cover slider: 0% clear, 40% scattered, 100% overcast. V = views.',
         };
 
         // ---- preset bar UI ------------------------------------------
@@ -3300,10 +3460,8 @@
           var control = window.__SKY_CAMERA_CONTROL__;
           if (!control) return false;
           presetIdx = idx;
-          if (typeof list[idx].cover === 'boolean') {
-            window.__SKY_CLOUD_COVER__ = list[idx].cover;
-            if (coverBtn) coverBtn.textContent =
-              'Full cover: ' + (list[idx].cover ? 'ON' : 'off');
+          if (typeof list[idx].cover === 'number') {
+            setCloudCover(list[idx].cover, false);
           }
           control.setView(list[idx].view);
           caption.textContent = list[idx].caption;
@@ -3348,15 +3506,10 @@
           coverBtn = null;
           if (sceneId === 'sky') {
             coverBtn = makeBarBtn(
-              'Full cover: ' + (window.__SKY_CLOUD_COVER__ ? 'ON' : 'off'),
-              'Simulate full cloud cover (closed overcast deck, sun occluded) through the same cache',
+              'Full cover: ' + (coverPct() >= 100 ? 'ON' : 'off'),
+              'Jump cloud cover to 100% (closed overcast deck, sun occluded) through the same cache; again for 40% scattered. Slider below for anything between.',
               function () {
-                window.__SKY_CLOUD_COVER__ = !window.__SKY_CLOUD_COVER__;
-                coverBtn.textContent =
-                  'Full cover: ' + (window.__SKY_CLOUD_COVER__ ? 'ON' : 'off');
-                caption.textContent = window.__SKY_CLOUD_COVER__
-                  ? 'Full cloud cover ON: closed deck, sun occluded to a glow. Watch badge FPS + smooth drift; Bench @ Q0 prices it.'
-                  : 'Full cloud cover off: scattered cumulus (v14 look).';
+                setCloudCover(coverPct() >= 100 ? COVER_DEFAULT_PCT : 100, true);
               });
             var directBtn = makeBarBtn('Direct sky: off (cached)', 'Y A/B: direct full-res sky is the uncached reference (~30 FPS expected); the cached sky is the default optimization', function () {
               var flags = window.__SKY_DIAG_FLAGS__;
@@ -3370,7 +3523,7 @@
                 : 'Cached sky (default): same clouds via the direction-dome cache — this is the 60 FPS path.';
             });
           }
-          makeBarBtn('Bench @ Q0', 'Run the diag culprit test for this scene at locked Q0 (~80s, Esc cancels)', function () {
+          makeBarBtn('Bench @ Q0', 'Run the diag culprit test for this scene at locked Q0 (~95s, Esc cancels)', function () {
             if (window.__SKY_BENCH_Q0__) window.__SKY_BENCH_Q0__();
           }, true);
           refreshButtons();
@@ -3747,48 +3900,76 @@
           }
         }, 250);
 
-        // Always-visible Overcast toggle, in every scene including
-        // Meadow (default off, so the Meadow baseline is untouched).
-        // Full cover used to exist only as the last preset inside
-        // Sky & Clouds, which read as missing entirely. This button,
-        // the Sky & Clouds Full cover toggle, and the Overcast
-        // preset all drive the same window.__SKY_CLOUD_COVER__.
-        var overcastBtn = document.createElement('button');
-        overcastBtn.type = 'button';
-        overcastBtn.id = 'sky-overcast-toggle';
-        overcastBtn.title =
-          'Simulate full cloud cover: closed overcast deck horizon to zenith, sun occluded to a dim glow, through the same cloud cache';
-        overcastBtn.style.cssText =
+        // Always-visible cloud-cover slider, in every scene
+        // including Meadow, replacing the old Overcast on/off
+        // toggle: 0% clear -> 40% scattered (v14 default, exact
+        // look) -> 100% full overcast, same existing 3D clouds at
+        // every stop. Dragging steps the cached dome cover per
+        // epoch swap in app.js, so the optimization (and FPS)
+        // holds through the drag; Bench sweeps 0/50/100% to price
+        // slice ms at each level. Double-click resets to 40%.
+        var coverWrap = document.createElement('div');
+        coverWrap.id = 'sky-cloud-cover';
+        coverWrap.title =
+          'Cloud cover: 0% clear, 40% scattered cumulus (default), ' +
+          '100% full overcast -- same 3D clouds, sun occlusion scales. ' +
+          'Double-click resets to 40%.';
+        coverWrap.style.cssText =
           'position:fixed;left:50%;transform:translateX(-50%);z-index:9996;' +
-          'bottom:calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));' +
-          'min-height:32px;padding:6px 14px;border-radius:6px;cursor:pointer;' +
+          // bottom 18px: clears the editor console strip at the
+          // very bottom on phones (a 94vw bar at 12px covered its
+          // expand/float controls); top stays under Scene (52px).
+          'bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));' +
+          'display:flex;align-items:center;gap:8px;box-sizing:border-box;' +
+          'width:min(440px,94vw);min-height:32px;padding:3px 12px;border-radius:6px;' +
           'background:rgba(0,0,0,0.85);color:#4ade80;' +
           'border:1px solid rgba(74,222,128,0.45);' +
           'font:600 11px ui-monospace,Menlo,Consolas,monospace';
-        function syncOvercastBtn() {
-          var on = !!window.__SKY_CLOUD_COVER__;
-          var label = 'Overcast: ' + (on ? 'ON' : 'off');
-          if (overcastBtn.textContent !== label) {
-            overcastBtn.textContent = label;
-          }
-          overcastBtn.style.background = on ? '#dcfce7' : 'rgba(0,0,0,0.85)';
-          overcastBtn.style.color = on ? '#052e16' : '#4ade80';
-          overcastBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          if (coverBtn) {
-            coverBtn.textContent = 'Full cover: ' + (on ? 'ON' : 'off');
-          }
-        }
-        overcastBtn.addEventListener('click', function () {
-          window.__SKY_CLOUD_COVER__ = !window.__SKY_CLOUD_COVER__;
-          syncOvercastBtn();
-          if (activeScene === 'sky') {
-            caption.textContent = window.__SKY_CLOUD_COVER__
-              ? 'Overcast ON: closed deck horizon to zenith, sun a dim glow through it. Watch badge FPS + smooth drift; Bench @ Q0 prices full cover.'
-              : 'Overcast off: scattered cumulus (v14 look).';
-          }
+        var coverLabel = document.createElement('label');
+        coverLabel.htmlFor = 'sky-cloud-cover-slider';
+        coverLabel.textContent = 'Cloud cover';
+        coverLabel.style.cssText = 'white-space:nowrap;cursor:pointer';
+        coverSlider = document.createElement('input');
+        coverSlider.type = 'range';
+        coverSlider.id = 'sky-cloud-cover-slider';
+        coverSlider.min = '0';
+        coverSlider.max = '100';
+        coverSlider.step = '1';
+        coverSlider.value = String(coverPct());
+        coverSlider.setAttribute('aria-label',
+          'Cloud cover percent: 0 clear, 40 scattered default, 100 full overcast');
+        coverSlider.style.cssText =
+          'flex:1 1 auto;min-width:0;height:22px;margin:0;cursor:pointer;' +
+          'accent-color:#4ade80';
+        coverReadout = document.createElement('span');
+        coverReadout.id = 'sky-cloud-cover-readout';
+        coverReadout.textContent = coverPct() + '%';
+        coverReadout.style.cssText =
+          'min-width:38px;text-align:right;color:#dcfce7;white-space:nowrap';
+        var coverEnds = document.createElement('span');
+        coverEnds.textContent = '0 clear · 100 overcast';
+        coverEnds.style.cssText =
+          'white-space:nowrap;color:rgba(74,222,128,0.75);font-weight:400';
+        // End labels only where they fit without crowding the track.
+        if (window.innerWidth < 560) coverEnds.style.display = 'none';
+        coverWrap.appendChild(coverLabel);
+        coverWrap.appendChild(coverSlider);
+        coverWrap.appendChild(coverReadout);
+        coverWrap.appendChild(coverEnds);
+        coverSlider.addEventListener('input', function () {
+          setCloudCover(Number(coverSlider.value), true);
         });
-        document.body.appendChild(overcastBtn);
-        syncOvercastBtn();
+        coverWrap.addEventListener('dblclick', function () {
+          setCloudCover(COVER_DEFAULT_PCT, true);
+        });
+        // Keep editor camera keys/drag out of the slider: range
+        // inputs already swallow arrow keys via the keydown guards
+        // (INPUT target), and pointer events land on the control.
+        coverWrap.addEventListener('pointerdown', function (e) {
+          e.stopPropagation();
+        });
+        document.body.appendChild(coverWrap);
+        syncCoverUI();
 
         setInterval(function () {
           var now = window.__SKY_ACTIVE_SCENE__ || 'meadow';
@@ -3796,7 +3977,7 @@
             activeScene = now;
             if (PRESETS[activeScene]) rebuildBar(activeScene);
           }
-          syncOvercastBtn();
+          syncCoverUI();
           var menuEl = document.getElementById('sky-scene-menu');
           var menuOpen = menuEl && menuEl.style.display &&
             menuEl.style.display !== 'none';

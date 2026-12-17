@@ -5490,19 +5490,35 @@ varying vec3 vCubeLocalNormal;
   // counter-moved, so no single compensation velocity existed --
   // clouds overshot between epoch swaps and snapped back
   // (rubberbanding, no net travel).
+  // uCloudCover is continuous: -1 = 0% clear, 0 = 40% scattered
+  // cumulus (the exact v14 default), 1 = 100% full overcast. The
+  // slider percent maps piecewise onto this range in the update
+  // loop; every formula below is unchanged at 0, so the scattered
+  // look and the closed-deck look are preserved bit for bit.
   float sampleCloudCov(vec3 p, vec2 wind, out float anvilTop, out float covMacroOut) {
     vec2 wUv = (p.xz + wind) * 0.020;
     vec4 weather = texture(uWeatherTex, wUv);
     vec2 warp = (weather.ba - 0.5) * 0.10;
     vec4 weatherBroken = texture(uWeatherTex, wUv * 1.42 + warp);
-    anvilTop = mix(mix(0.55, 1.0, weather.g), mix(0.82, 1.0, weather.g), uCloudCover);
+    float deckT = clamp(uCloudCover, 0.0, 1.0);
+    anvilTop = mix(mix(0.55, 1.0, weather.g), mix(0.82, 1.0, weather.g), deckT);
     float covMacro = weather.r * 0.62 + weatherBroken.g * 0.25 + weatherBroken.b * 0.13;
     covMacroOut = covMacro;
-    // uCloudCover 0 = v14 scattered cumulus. 1 = full overcast: the
-    // threshold drops below the macro field's floor so coverage is
-    // closed everywhere; covMacro still drives deck density (thin
-    // spots where the sun glows through) via sampleCloudDensityCov.
-    return smoothstep(mix(0.42, -0.10, uCloudCover), mix(0.66, 0.22, uCloudCover), covMacro);
+    if (uCloudCover <= -0.999) return 0.0; // 0%: exactly clear
+    // Above scattered, the threshold drops below the macro field's
+    // floor so coverage closes everywhere by 100%; covMacro still
+    // drives deck density (thin spots where the sun glows through)
+    // via sampleCloudDensityCov. Below scattered the threshold
+    // rises through the macro field, so the same cumulus field
+    // thins out cloud by cloud toward clear -- no new cloud type,
+    // no fade of the whole sky.
+    float covLo = uCloudCover >= 0.0
+      ? mix(0.42, -0.10, uCloudCover)
+      : mix(0.42, 0.78, -uCloudCover);
+    float covHi = uCloudCover >= 0.0
+      ? mix(0.66, 0.22, uCloudCover)
+      : mix(0.66, 1.02, -uCloudCover);
+    return smoothstep(covLo, covHi, covMacro);
   }
 
   // Smooth 3D Data3DTexture volumetric cloud density (hardware trilinear filtering, zero pancake edges)
@@ -5531,7 +5547,7 @@ varying vec3 vCubeLocalNormal;
       // envelope closes zenith and horizon.
       float deckGrad = smoothstep(0.0, 0.14, hNorm) * (1.0 - smoothstep(0.72, 1.0, hNorm));
       float deck = clamp(0.62 + (covMacro - 0.5) * 0.95 + (baseShape - 0.30) * 0.65, 0.34, 1.0) * deckGrad;
-      shaped = mix(shaped, max(shaped, deck), uCloudCover);
+      shaped = mix(shaped, max(shaped, deck), clamp(uCloudCover, 0.0, 1.0));
     }
     if (shaped <= 0.003) return 0.0;
     if (!useDetail) return shaped * 0.85;
@@ -5546,7 +5562,9 @@ varying vec3 vCubeLocalNormal;
     vec4 fine2D = texture(uWeatherTex, (p.xz + wind) * 0.16 + vec2(hFrac * 0.08, -hFrac * 0.06));
     float detail = detVol.b * 0.56 + fine2D.b * 0.26 + fine2D.a * 0.18;
 
-    float erodeAmt = mix(0.36, 0.12, shaped) * mix(1.0, 0.55, uCloudCover);
+    float erodeAmt = mix(0.36, 0.12, shaped) *
+      (uCloudCover >= 0.0 ? mix(1.0, 0.55, uCloudCover)
+                           : mix(1.0, 1.35, -uCloudCover));
     float d = remap(shaped, detail * erodeAmt, 1.0);
     // Soft continuous falloff (no hard step cliff = zero pancake slices, zero cardboard chips)
     return pow(d, 0.78) * 1.18;
@@ -5635,7 +5653,7 @@ varying vec3 vCubeLocalNormal;
       vec2 cirUv = dir.xz * tCirrus * 0.012 + vec2(uTime * 0.0012, uTime * 0.0004);
       vec4 cir1 = texture(uWeatherTex, cirUv * 1.25);
       vec4 cir2 = texture(uWeatherTex, cirUv * 2.15 + (cir1.rg - 0.5) * 0.12);
-      float cirMask = smoothstep(0.58, 0.86, cir1.b * 0.55 + cir2.a * 0.45) * smoothstep(0.06, 0.30, up) * exp(-tCirrus * 0.008);
+      float cirMask = smoothstep(0.58, 0.86, cir1.b * 0.55 + cir2.a * 0.45) * smoothstep(0.06, 0.30, up) * exp(-tCirrus * 0.008) * smoothstep(-1.0, -0.25, uCloudCover);
       skyCol = mix(skyCol, vec3(0.95, 0.99, 1.08), cirMask * 0.14);
 #endif
 
@@ -5647,7 +5665,7 @@ varying vec3 vCubeLocalNormal;
       float aerialFade = exp(-max(0.0, tStart - 38.0) * 0.0085) * smoothstep(0.010, 0.055, up);
       // Full cover: the deck stays closed to the horizon instead of
       // fading out into a clear band above the terrain edge.
-      aerialFade = mix(aerialFade, max(aerialFade, smoothstep(-0.02, 0.004, up) * 0.99), uCloudCover);
+      aerialFade = mix(aerialFade, max(aerialFade, smoothstep(-0.02, 0.004, up) * 0.99), clamp(uCloudCover, 0.0, 1.0));
       vec2 wind = vec2(uTime * 0.11, uTime * 0.032);
 #ifdef SKY_CACHE_PASS
       vec3 camOff = uCamPos * 0.18;
@@ -5657,7 +5675,7 @@ varying vec3 vCubeLocalNormal;
 
       if (uSimpleSky > 0.5) {
         // Fast single-shell reflection pass for planar water only
-        if (aerialFade > 0.02) {
+        if (aerialFade > 0.02 && uCloudCover > -0.999) {
           float tMid = shellRayDist(up, 7.2);
           vec3 pRefl = camOff + dir * tMid;
           float dFast = sampleCloudDensity(pRefl, 0.42, wind, false);
@@ -5666,7 +5684,7 @@ varying vec3 vCubeLocalNormal;
           skyCol = mix(skyCol, fastCol, covW);
           transmittance = 1.0 - covW;
         }
-      } else if (aerialFade > 0.015) {
+      } else if (aerialFade > 0.015 && uCloudCover > -0.999) {
         float tEnd = shellRayDist(up, H_MAX);
         float marchSpan = min(tEnd - tStart, 24.0);
         // Adaptive coarse-to-fine 3D raymarch: coarse step in empty air, fine step inside clouds
@@ -5726,7 +5744,7 @@ varying vec3 vCubeLocalNormal;
 
           vec3 directCol = sunLightCol * (scatterTerm * 0.76 + beer * powder * phase * 0.88) * topLit;
           float heightAO = mix(0.78, 1.0, smoothstep(0.05, 0.60, hFrac));
-          vec3 ambientCol = mix(skyAmbBase, skyAmbTop, smoothstep(0.08, 0.78, hFrac)) * heightAO * mix(1.0, 0.85, uCloudCover);
+          vec3 ambientCol = mix(skyAmbBase, skyAmbTop, smoothstep(0.08, 0.78, hFrac)) * heightAO * mix(1.0, 0.85, clamp(uCloudCover, 0.0, 1.0));
           vec3 sampleCol = directCol + ambientCol;
           // Full cover only: large-scale formed undersides. The deck
           // density floor keeps it closed horizon-to-zenith; this
@@ -5734,7 +5752,7 @@ varying vec3 vCubeLocalNormal;
           // deck reading as a flat grey slab (or as no clouds at
           // all). Scattered v14 look is untouched (factor = 1 at
           // uCloudCover 0).
-          sampleCol *= mix(1.0, 0.55 + 0.80 * macroHere, uCloudCover);
+          sampleCol *= mix(1.0, 0.55 + 0.80 * macroHere, clamp(uCloudCover, 0.0, 1.0));
 
           // Energy-conserving soft transmittance integration (smooth, zero pancake steps, zero stipple dots)
           float stepTrans = exp(-d * fineStep * 0.88);
@@ -5746,7 +5764,7 @@ varying vec3 vCubeLocalNormal;
         if (transmittance < 0.998) {
           float cloudWeight = (1.0 - transmittance) * aerialFade;
           vec3 finalCloudCol = cloudAccum / max(1.0 - transmittance, 0.0001);
-          vec3 hazeBlend = mix(horizonColor, finalCloudCol, mix(mix(0.44, 0.90, uCloudCover), 1.0, smoothstep(0.012, 0.14, up)));
+          vec3 hazeBlend = mix(horizonColor, finalCloudCol, mix(mix(0.44, 0.90, clamp(uCloudCover, 0.0, 1.0)), 1.0, smoothstep(0.012, 0.14, up)));
           skyCol = mix(skyCol, hazeBlend, cloudWeight);
           transmittance = 1.0 - cloudWeight;
 #ifdef SKY_CACHE_PASS
@@ -5763,7 +5781,7 @@ varying vec3 vCubeLocalNormal;
       float aureole = pow(posSunDot, 280.0) * 0.42;
       // Under a closed deck the aureole must not punch through at a
       // 30% floor: sun becomes a dim glow through the deck.
-      float aurFloor = mix(0.30, 0.05, uCloudCover);
+      float aurFloor = mix(0.30, 0.05, clamp(uCloudCover, 0.0, 1.0));
       skyCol += vec3(1.06, 1.01, 0.93) * aureole * (aurFloor + (1.0 - aurFloor) * transmittance);
     }
     skyCol += vec3(1.0, 0.97, 0.90) * sunDisc * transmittance;
@@ -5851,7 +5869,7 @@ varying vec3 vCubeLocalNormal;
       vec2 cirUv = dir.xz * tCirrus * 0.012 + vec2(uTime * 0.0012, uTime * 0.0004);
       vec4 cir1 = texture(uWeatherTex, cirUv * 1.25);
       vec4 cir2 = texture(uWeatherTex, cirUv * 2.15 + (cir1.rg - 0.5) * 0.12);
-      float cirMask = smoothstep(0.58, 0.86, cir1.b * 0.55 + cir2.a * 0.45) * smoothstep(0.06, 0.30, up) * exp(-tCirrus * 0.008);
+      float cirMask = smoothstep(0.58, 0.86, cir1.b * 0.55 + cir2.a * 0.45) * smoothstep(0.06, 0.30, up) * exp(-tCirrus * 0.008) * smoothstep(-1.0, -0.25, uCloudCover);
       skyCol = mix(skyCol, vec3(0.95, 0.99, 1.08), cirMask * 0.14);
     }
     if (up > -0.02) {
@@ -5875,7 +5893,7 @@ varying vec3 vCubeLocalNormal;
 
     if (sunDot > 0.80) {
       float aureole = pow(posSunDot, 280.0) * 0.42;
-      float aurFloor = mix(0.30, 0.05, uCloudCover);
+      float aurFloor = mix(0.30, 0.05, clamp(uCloudCover, 0.0, 1.0));
       skyCol += vec3(1.06, 1.01, 0.93) * aureole * (aurFloor + (1.0 - aurFloor) * transmittance);
     }
     skyCol += vec3(1.0, 0.97, 0.90) * sunDisc * transmittance;
@@ -6097,6 +6115,20 @@ let skySlices=16,skySliceIdx=0,skyPrefill=0,skyCacheReady=false,skyCacheFailed=f
 // at ~3.75Hz and cloud motion stepped slice by slice.
 let skyDispIdx=0,skyBuildIdx=1,skyEpochDisp=0,skyEpochBuild=null;
 let skyDispCover=0,skyBuildCover=0,skyCoverTarget=0;
+// Cloud-cover slider: percent 0..100, 40 = scattered v14 default.
+// Percent maps piecewise to the shader uniform uCloudCover
+// (-1 clear / 0 scattered / 1 overcast). skyCoverCurrent is the
+// smoothed live value (direct sky, water reflection, sun light,
+// composite aureole/cirrus); the cached dome steps toward it by a
+// bounded amount per epoch swap, so dragging the slider never
+// restarts an epoch build and never falls back to the direct
+// full-res raymarch -- the two misses a naive continuous slider
+// would have introduced.
+const SKY_COVER_DEFAULT_PCT=40;
+function skyCoverPctToU(pct){pct=Math.max(0,Math.min(100,pct));return pct<=SKY_COVER_DEFAULT_PCT?pct/SKY_COVER_DEFAULT_PCT-1:(pct-SKY_COVER_DEFAULT_PCT)/(100-SKY_COVER_DEFAULT_PCT)}
+function skyCoverUToPct(u){u=Math.max(-1,Math.min(1,u));return u<=0?(u+1)*SKY_COVER_DEFAULT_PCT:SKY_COVER_DEFAULT_PCT+u*(100-SKY_COVER_DEFAULT_PCT)}
+let skyCoverTargetPct=SKY_COVER_DEFAULT_PCT,skyCoverCurrent=0,skyClearFrozen=false;
+let skySliceGpuSamples=0,skySliceCover=null;
 let skyDispCam=new B,skyBuildCam=new B;
 let skyFrameDt=1/60,skyLastR=null,skyDriftAge=0;
 let _skyInitTier=(typeof window.__SKY_MANUAL_TIER__==="number"?window.__SKY_MANUAL_TIER__:0);
@@ -6289,10 +6321,32 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
   // Frame-dt EMA (for predicting the swap epoch) and the coverage
   // target: direct sky and the water reflection pass read it live;
   // the cache bakes it per epoch dome.
-  if(skyLastR!=null){const _dt=R-skyLastR;if(_dt>0.001&&_dt<0.25)skyFrameDt=skyFrameDt*0.9+_dt*0.1}
+  let _coverDt=skyFrameDt;
+  if(skyLastR!=null){const _dt=R-skyLastR;if(_dt>0.001&&_dt<0.25){skyFrameDt=skyFrameDt*0.9+_dt*0.1;_coverDt=_dt}}
   skyLastR=R;
-  skyCoverTarget=(_diagFlags.fullCover||window.__SKY_CLOUD_COVER__)?1:0;
-  M.uniforms.uCloudCover.value=skyCoverTarget;
+  // Bench phases pin cover via flags.coverPct; otherwise the
+  // slider owns it. Legacy boolean __SKY_CLOUD_COVER__ still works
+  // (true = 100% overcast, false/absent = 40% scattered default).
+  const _coverPct=(typeof _diagFlags.coverPct==="number")?_diagFlags.coverPct
+    :(typeof window.__SKY_CLOUD_COVER_PCT__==="number")?window.__SKY_CLOUD_COVER_PCT__
+    :(window.__SKY_CLOUD_COVER__?100:SKY_COVER_DEFAULT_PCT);
+  skyCoverTargetPct=Math.max(0,Math.min(100,_coverPct));
+  skyCoverTarget=skyCoverPctToU(skyCoverTargetPct);
+  // Smooth live cover: rate-limited so a 0<->100 jump closes/opens
+  // the deck over ~2s instead of popping, and slider drags are
+  // followed without jitter. Direct sky + reflection read this.
+  const _coverStep=1.1*Math.min(_coverDt,0.1); // dt cap: stalls don't jump cover
+  skyCoverCurrent+=Math.max(-_coverStep,Math.min(_coverStep,skyCoverTarget-skyCoverCurrent));
+  if(Math.abs(skyCoverTarget-skyCoverCurrent)<0.0005)skyCoverCurrent=skyCoverTarget;
+  M.uniforms.uCloudCover.value=skyCoverCurrent;
+  // Sun occlusion scales with cover above the scattered default:
+  // directional sun + shadow strength fall toward a diffuse
+  // overcast, hemisphere eases down slightly. Factor is exactly 1
+  // at/below 40%, so the Meadow/scattered look is untouched.
+  const _deckT=Math.max(0,Math.min(1,skyCoverCurrent));
+  v.intensity=3.15*(1-0.48*_deckT);
+  v.shadow.intensity=0.84*(1-0.58*_deckT);
+  b.intensity=1.15*(1-0.12*_deckT);
   if(_cacheActive){
     // Dome resolution tracks drawing buffer (~1.6 screen px/texel
     // at Q0), clamped so phones do not allocate a 33MB target.
@@ -6303,26 +6357,45 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
       try{skyRTs[0].setSize(skyCacheW,skyCacheH);skyRTs[1].setSize(skyCacheW,skyCacheH)}catch(_e){skyCacheFail("RT resize: "+(_e&&_e.message||_e))}
       skyCacheReady=false;skyEpochBuild=null;skySliceIdx=0;skyPrefill=0;skySliceValid.fill(0);
     }
-    // Displayed dome no longer matches (coverage toggled, or it sat
-    // stale through a long direct A/B): show the direct sky -- which
-    // already has the new coverage live -- until a fresh epoch dome
-    // swaps in (<=16 frames). Never a mixed-coverage dome.
-    if(skyCacheReady&&(skyDispCover!==skyCoverTarget||(!_diagFlags.skyFreeze&&R-skyEpochDisp>1.2))){
+    // Displayed dome sat stale through a long direct A/B: show the
+    // direct sky until a fresh epoch dome swaps in (<=16 frames).
+    // A cover change deliberately does NOT invalidate anything:
+    // the displayed dome keeps drifting while the next epoch steps
+    // cover toward the slider (see build start), so the cached
+    // path -- and 60 FPS -- survives the whole drag. Never a
+    // mixed-coverage dome: each epoch bakes one cover value.
+    if(skyCacheReady&&!_diagFlags.skyFreeze&&!skyClearFrozen&&R-skyEpochDisp>1.2){
       skyCacheReady=false;skyEpochBuild=null;skySliceIdx=0;skyPrefill=0;
     }
-    if(skyEpochBuild!=null&&(skyBuildCover!==skyCoverTarget||R-skyEpochBuild>1.2)){
+    if(skyEpochBuild!=null&&R-skyEpochBuild>1.2){
       skyEpochBuild=null;skySliceIdx=0;skyPrefill=0;
     }
+    // Clear-sky idle: at exactly 0% the dome is transparent, so
+    // slice raymarches would be pure waste (the old cache paid
+    // them even with no clouds to show). Freeze slice updates
+    // until cover rises again; the epoch then steps up from clear.
+    skyClearFrozen=skyCacheReady&&skyDispCover<=-0.999&&skyCoverTarget<=-0.999&&skyCoverCurrent<=-0.999;
+    if(skyClearFrozen){skyEpochBuild=null;skySliceIdx=0;skyPrefill=0;skyEpochDisp=R;skySliceGpuMs=null;skySliceGpuSamples=0;skySliceCover=null}
     wc.position.copy(ie);
-    if(!_diagFlags.skyFreeze&&skyCacheOk){
+    if(!_diagFlags.skyFreeze&&!skyClearFrozen&&skyCacheOk){
       try{
         if(!skyErrDrained){skyErrDrained=true;try{while(skyGl&&skyGl.getError()!==0){}}catch(_e){}}
         if(skyEpochBuild==null){
           // Start building the next dome: every slice renders at this
           // one epoch (predicted swap time), one camera position, one
           // coverage -- a consistent snapshot, no inter-slice shear.
+          // Cover steps from the displayed dome toward the smoothed
+          // slider value by at most 0.22 uniform units per epoch
+          // (~9-13 cover points): a full 0->100 sweep closes over
+          // ~10 epoch swaps (~2.5s at 16 slices), each swap a small
+          // formed change in the same cloud field, no crossfade,
+          // no morph, no epoch restart mid-drag.
           skyEpochBuild=R+skySlices*skyFrameDt;
-          skyBuildCover=skyCoverTarget;
+          const _wantCover=skyCacheReady?skyCoverCurrent:skyCoverTarget;
+          skyBuildCover=skyCacheReady
+            ?skyDispCover+Math.max(-0.22,Math.min(0.22,_wantCover-skyDispCover))
+            :_wantCover;
+          if(Math.abs(skyBuildCover-skyDispCover)<0.004&&Math.abs(_wantCover-skyDispCover)<0.004)skyBuildCover=skyDispCover;
           skyBuildCam.copy(ie);
           skySliceIdx=0;skyPrefill=0;
         }
@@ -6331,13 +6404,18 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
         skyCacheMat.uniforms.uCloudCover.value=skyBuildCover;
         skyCacheMat.uniforms.uCloudSteps.value=skyCacheSteps;
         let _timerPair=null;
-        if(skyGl&&!window.__SKY_GPU_TIMER_ON__){
+        // Slice GPU timer vs the diag frame timer: TIME_ELAPSED
+        // queries cannot nest, so normally only one runs. Bench
+        // cover phases turn the frame timer off and set
+        // flags.sliceTimer so slice ms is measured per cover level
+        // instead of reporting a stale EMA from before the bench.
+        if(skyGl&&(!window.__SKY_GPU_TIMER_ON__||_diagFlags.sliceTimer)){
           try{
             if(!skyTimerChecked){skyTimerChecked=!0;try{skyTimerExt=skyGl.getExtension("EXT_disjoint_timer_query_webgl2")}catch(_e){skyTimerExt=null}}
             if(skyTimerExt&&skyTimerExt.TIME_ELAPSED_EXT&&typeof skyGl.createQuery==="function"&&typeof skyGl.beginQuery==="function"&&typeof skyGl.endQuery==="function"){
               const _q=skyGl.createQuery();
               skyGl.beginQuery(skyTimerExt.TIME_ELAPSED_EXT,_q);
-              _timerPair={q:_q,slices:1};
+              _timerPair={q:_q,slices:1,cover:skyBuildCover};
             }
           }catch(_e){skyTimerExt=null;_timerPair=null}
         }
@@ -6376,7 +6454,13 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
             skyTimerQueue.shift();
             if(!skyGl.getParameter(skyTimerExt.GPU_DISJOINT_EXT)){
               const _ms=skyGl.getQueryParameter(_pair.q,skyGl.QUERY_RESULT)/1e6/_pair.slices;
-              if(isFinite(_ms)&&_ms>0&&_ms<50)skySliceGpuMs=skySliceGpuMs==null?_ms:skySliceGpuMs*0.85+_ms*0.15;
+              if(isFinite(_ms)&&_ms>0&&_ms<50){
+                // EMA is per cover level: a cover change resets it
+                // so diag/bench slice ms prices the cover on screen,
+                // not a blend of the last slider position.
+                if(skySliceCover==null||Math.abs(_pair.cover-skySliceCover)>0.03){skySliceGpuMs=_ms;skySliceGpuSamples=1;skySliceCover=_pair.cover}
+                else{skySliceGpuMs=skySliceGpuMs==null?_ms:skySliceGpuMs*0.85+_ms*0.15;skySliceGpuSamples++}
+              }
             }
             skyGl.deleteQuery(_pair.q);
           }
@@ -6427,7 +6511,9 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
     // never clamps during normal play.
     skyDriftAge=Math.max(-0.5,Math.min(R-skyEpochDisp,Math.min(1.15,Math.max(0.6,skySlices*skyFrameDt*2.4))));
     skyCompMat.uniforms.uSkyTexA.value=skyRTs[skyDispIdx].texture;
-    skyCompMat.uniforms.uCloudCover.value=skyDispCover;
+    // Composite aureole floor + cirrus fade follow the smoothed
+    // live cover; cloud alpha itself is the displayed dome's.
+    skyCompMat.uniforms.uCloudCover.value=skyCoverCurrent;
     skyCompMat.uniforms.uDrift.value.set(-0.11*skyDriftAge,0,-0.032*skyDriftAge);
     let _cdx=(ie.x-skyDispCam.x)*0.18,_cdy=(ie.y-skyDispCam.y)*0.18,_cdz=(ie.z-skyDispCam.z)*0.18;
     const _cdLen=Math.hypot(_cdx,_cdy,_cdz);
@@ -6446,6 +6532,13 @@ let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type
     steps:skyCacheSteps,tierSteps:skyTierSteps,sliceGpuMs:skySliceGpuMs,
     validSlices:_validSlices,updates:skyUpdateCount,frozen:!!_diagFlags.skyFreeze,
     cover:skyDispCover,coverTarget:skyCoverTarget,
+    coverPct:Math.round(skyCoverUToPct(skyDispCover)),
+    coverTargetPct:Math.round(skyCoverTargetPct),
+    coverCurrentPct:Math.round(skyCoverUToPct(skyCoverCurrent)),
+    coverBuildPct:Math.round(skyCoverUToPct(skyBuildCover)),
+    coverTransitioning:Math.abs(skyCoverTarget-skyDispCover)>0.01,
+    clearFrozen:skyClearFrozen,sliceGpuSamples:skySliceGpuSamples,
+    sliceCoverPct:skySliceCover==null?null:Math.round(skyCoverUToPct(skySliceCover)),
     driftAgeMs:Math.round(skyDriftAge*1000),epochAgeMs:Math.round((R-skyEpochDisp)*1000),
     bufferW:J.x,bufferH:J.y,
     oldLowResW:Math.round(J.x*0.42),oldLowResH:Math.round(J.y*0.42)
