@@ -5454,6 +5454,7 @@ varying vec3 vCubeLocalNormal;
   uniform float uCloudSteps;
   uniform float uCloudCover;
   uniform vec3 uSunDir;
+  uniform vec3 uCamDir;
   uniform vec3 uHorizonColor;
   uniform sampler2D uWeatherTex;
   uniform sampler3D uCloudVol;
@@ -5596,43 +5597,85 @@ varying vec3 vCubeLocalNormal;
     float sunDot = clamp(dot(dir, uSunDir), -1.0, 1.0);
     float posSunDot = max(sunDot, 0.0);
 
-    // Rich cerulean blue zenith fading smoothly to luminous pale-blue/white horizon haze
-    vec3 zenithColor = vec3(0.015, 0.080, 0.300);
-    vec3 midSkyColor = vec3(0.055, 0.195, 0.485);
-    vec3 sunWarmHaze = vec3(1.18, 1.11, 0.98);
-    vec3 horizonMist = mix(uHorizonColor * vec3(0.96, 1.00, 1.06), vec3(0.60, 0.75, 0.90), 0.52);
-
-    float horizonBand = exp(-max(up, 0.0) * 6.4);
+    // Daytime atmosphere, linear HDR tuned through ACESFilmic(1.08).
+    // Deep saturated azure matched to the reference photo, with
+    // pale haze confined to the lowest
+    // degrees at the horizon. The previous stops rendered a full
+    // step paler (#2c88ce mid, #75b0d6 low) and the horizon wash
+    // climbed halfway up the frame -- the "too light blue" read.
+    // Saturation comes from holding red/green down against blue,
+    // not from pushing blue up into cobalt.
+    vec3 zenithColor = vec3(0.020, 0.085, 0.240);
+    vec3 midSkyColor = vec3(0.030, 0.120, 0.305);
+    vec3 lowSkyColor = vec3(0.052, 0.160, 0.372);
+    vec3 sunWarmHaze = vec3(1.06, 1.00, 0.90);
+    // Horizon still anchored to the scene fog colour so the terrain
+    // edge dissolves into the sky, but weighted toward azure mist
+    // so ACES cannot desaturate it to pale grey-blue.
+    vec3 horizonMist = mix(uHorizonColor * vec3(0.62, 0.74, 0.95), vec3(0.145, 0.285, 0.525), 0.72);
+    float horizonBand = exp(-max(up, 0.0) * 7.5);
     float antiSun = clamp(-sunDot, 0.0, 1.0);
-    vec3 horizonColor = mix(horizonMist, sunWarmHaze * 0.62, pow(posSunDot, 3.0) * horizonBand * 0.34);
-    horizonColor = mix(horizonColor, uHorizonColor * vec3(0.86, 0.94, 1.05), antiSun * 0.15);
-    vec3 groundColor = vec3(0.022, 0.020, 0.016);
+    vec3 horizonColor = mix(horizonMist, vec3(0.42, 0.40, 0.36), pow(posSunDot, 4.0) * horizonBand * 0.45);
+    horizonColor = mix(horizonColor, vec3(0.085, 0.205, 0.435), antiSun * antiSun * 0.45);
+    vec3 groundColor = vec3(0.055, 0.075, 0.085);
 
     vec3 skyCol;
 #ifdef SKY_NO_GRADIENT
-    skyCol = vec3(0.036, 0.116, 0.295);
+    skyCol = vec3(0.030, 0.120, 0.305);
 #else
     if (up >= 0.0) {
-      float lowHaze = exp(-up * 6.2);
-      float upperAirmass = 1.0 - exp(-up * 2.15);
-      vec3 midTone = mix(midSkyColor, midSkyColor * vec3(0.88, 0.96, 1.06), antiSun * 0.18);
-      skyCol = mix(midTone, horizonColor, lowHaze);
-      skyCol = mix(skyCol, zenithColor, smoothstep(0.05, 0.82, upperAirmass));
+      // Airmass profile: pale haze confined to the lowest degrees,
+      // saturated azure through the low and mid sky (where most of
+      // the frame sits), deepening toward the zenith overhead.
+      skyCol = mix(horizonColor, lowSkyColor, smoothstep(0.0, 0.10, up));
+      skyCol = mix(skyCol, midSkyColor, smoothstep(0.07, 0.34, up));
+      skyCol = mix(skyCol, zenithColor, smoothstep(0.30, 0.85, up));
+      // Rayleigh phase brightening plus forward-scatter warming
+      // toward the sun; cooler and deeper opposite it.
+      skyCol *= 0.94 + 0.09 * sunDot * sunDot;
+      skyCol = mix(skyCol, skyCol * vec3(1.08, 1.02, 0.93), pow(posSunDot, 3.0) * horizonBand * 0.45);
+      skyCol = mix(skyCol, skyCol * vec3(0.86, 0.95, 1.08), antiSun * antiSun * 0.38);
     } else {
-      skyCol = mix(horizonMist, groundColor, smoothstep(0.0, -0.22, up));
+      skyCol = mix(horizonMist, groundColor, smoothstep(0.0, -0.25, up));
     }
 #endif
 
-    // Smooth atmospheric Mie solar halo + glowing disc
-    float sunDisc = 0.0;
+    // Sun (reference-matched): an overexposed core with no visible
+    // disc edge -- layered bloom falloff dissolving into a broad
+    // aureole -- plus irregular diffraction rays and faint flare
+    // ghosts added after clouds so occlusion dims them together.
+    // The old sun was a hard-edged white ball with 16 identical
+    // laser spikes: a drawn symbol, not a photographed sun.
+    vec3 sunDisc = vec3(0.0);
 #ifndef SKY_NO_SUN
     if (sunDot > 0.35) {
-      float mieWide = pow(posSunDot, 6.0) * 0.075;
-      float mieMed = pow(posSunDot, 32.0) * 0.26;
-      float mieTight = pow(posSunDot, 160.0) * 0.72;
-      float sunCorona = pow(posSunDot, 650.0) * 1.95;
-      sunDisc = smoothstep(0.99962, 0.99995, sunDot) * 12.0;
-      skyCol += sunWarmHaze * (mieWide + mieMed + mieTight + sunCorona);
+      // Forward-scatter (Mie) brightening around the sun, added
+      // before clouds so the deck occludes it like the real sky.
+      float mieBroad = pow(posSunDot, 5.0) * 0.018;
+      float mieMed = pow(posSunDot, 24.0) * 0.050;
+      float mieNear = pow(posSunDot, 180.0) * 0.130;
+      float mieCore = pow(posSunDot, 650.0) * 0.110;
+      skyCol += sunWarmHaze * (mieBroad + mieMed + mieNear + mieCore);
+      // Core: true disc softened past recognition by exposure.
+      // A tight Gaussian peak, a wider bloom shoulder and a
+      // feathered disc plateau sum to a white centre whose edge
+      // falls off continuously into the aureole -- no rim, no
+      // circle boundary for the eye to catch.
+      float sunAng = sqrt(max(0.0, 2.0 * (1.0 - sunDot)));
+      if (sunAng < 0.22) {
+        // Blown photographic core, ~3x the old pinpoint: plateau,
+        // peak and shoulder overlap so the white region is wide
+        // and its edge is a continuous exposure falloff, then a
+        // windowed skirt hands over to the aureole with no step
+        // at the branch boundary.
+        float discPlateau = (1.0 - smoothstep(0.028, 0.055, sunAng)) * 2.4;
+        float bloomPeak = exp(-pow(sunAng / 0.026, 2.0)) * 5.5;
+        float bloomShoulder = exp(-pow(sunAng / 0.065, 2.0)) * 1.5;
+        float bloomSkirt = exp(-sunAng / 0.11) * 0.35
+                         * (1.0 - smoothstep(0.14, 0.22, sunAng));
+        sunDisc = vec3(1.0, 0.992, 0.968)
+                * (discPlateau + bloomPeak + bloomShoulder + bloomSkirt);
+      }
     }
 #endif
 
@@ -5776,15 +5819,89 @@ varying vec3 vCubeLocalNormal;
 #endif
     }
 
-#ifndef SKY_NO_SUN
-    if (sunDot > 0.80) {
-      float aureole = pow(posSunDot, 280.0) * 0.42;
-      // Under a closed deck the aureole must not punch through at a
-      // 30% floor: sun becomes a dim glow through the deck.
-      float aurFloor = mix(0.30, 0.05, clamp(uCloudCover, 0.0, 1.0));
-      skyCol += vec3(1.06, 1.01, 0.93) * aureole * (aurFloor + (1.0 - aurFloor) * transmittance);
+#if !defined(SKY_NO_SUN) && !defined(SKY_CACHE_PASS)
+    float aurFloor = mix(0.30, 0.05, clamp(uCloudCover, 0.0, 1.0));
+    float sunVis = aurFloor + (1.0 - aurFloor) * transmittance;
+    if (sunDot > 0.86) {
+      // Aureole + diffraction rays, added after clouds: cloud
+      // crossing the sun dims halo, rays and core together
+      // (sunVis); under a closed deck the floor drops to a dim
+      // glow, no punch-through.
+      float ang = sqrt(max(0.0, 2.0 * (1.0 - sunDot)));
+      // Aureole with NO filled-disc term: every scale falls off
+      // steeply and the whole sum is windowed to exactly zero
+      // well before the sunDot > 0.86 gate (ang 0.53), so there
+      // is no circular halo boundary for the eye to catch. The
+      // old exp(-ang/0.50)*0.035 term was near-constant across
+      // the gate disc and drew that visible circle.
+      float aurWin = 1.0 - smoothstep(0.34, 0.52, ang);
+      float aurTight = exp(-pow(ang / 0.070, 2.0)) * 0.55;
+      float aurMid = exp(-pow(ang / 0.160, 2.0)) * 0.16;
+      float aurWide = exp(-ang / 0.22) * 0.045;
+      skyCol += (vec3(1.07, 1.01, 0.92) * aurTight
+               + vec3(1.02, 1.00, 0.96) * aurMid
+               + vec3(0.94, 0.97, 1.04) * aurWide) * aurWin * sunVis;
+      // Photographed diffraction wedges, not a needle starburst:
+      // only 10 rays, each ~6x broader than the old spikes, with
+      // hashed length/brightness/width (some barely there, a few
+      // long diagonals like the reference), angular spacing
+      // warped irregular, soft skirt around a soft centre, and
+      // radial falloff windowed out before the gate. The old
+      // 14+28 hairline spikes read as a drawn symbol.
+      vec3 t1 = normalize(cross(uSunDir, vec3(0.0, 1.0, 0.0)));
+      vec3 t2 = cross(uSunDir, t1);
+      float phi = atan(dot(dir, t2), dot(dir, t1)) + 0.42;
+      phi += 0.12 * sin(phi * 3.0 + 1.7) + 0.06 * sin(phi * 5.0 - 0.6);
+      float arc = max(ang, 0.030); // arc distance from ray axis
+      float sector = 6.28318531 / 10.0;
+      float rayIdx = floor(phi / sector + 0.5);
+      float dPhi = abs(phi - rayIdx * sector);
+      float rayId = mod(rayIdx, 10.0); // wrap: atan branch cut must not split a ray
+      float rndA = fract(sin(rayId * 127.1) * 43758.5453);
+      float rndB = fract(sin(rayId * 311.7) * 12543.1234);
+      float rayLen = mix(0.08, 0.27, rndA * rndA);
+      float rayAmp = mix(0.10, 0.50, pow(rndB, 1.5));
+      float rayW = mix(0.008, 0.015, rndA);
+      float rayCore = exp(-pow(dPhi * arc / rayW, 2.0));
+      float raySkirt = exp(-pow(dPhi * arc / (rayW * 2.6), 2.0)) * 0.35;
+      float rays = (rayCore + raySkirt) * exp(-ang / rayLen) * rayAmp;
+      // Rays emerge from inside the blown core, never from a point,
+      // and die out smoothly -- no gate edge, no needle tips.
+      rays *= smoothstep(0.015, 0.060, ang)
+            * (1.0 - smoothstep(0.32, 0.52, ang));
+      skyCol += vec3(1.0, 0.99, 0.96) * rays * sunVis;
     }
-    skyCol += vec3(1.0, 0.97, 0.90) * sunDisc * transmittance;
+    skyCol += sunDisc * transmittance;
+    if (uSimpleSky < 0.5) {
+      // Lens-flare ghosts along the sun-through-centre axis, only
+      // while the sun is in/near frame; dimmed with the sun. Real
+      // ghosts are large, faint, desaturated orbs with a slightly
+      // brighter rim -- not small saturated Gaussian blobs.
+      float sunCam = dot(uSunDir, uCamDir);
+      if (sunCam > 0.30) {
+        float gv = smoothstep(0.30, 0.80, sunCam) * sunVis;
+        vec3 axis = uCamDir - uSunDir;
+        vec3 g1 = normalize(uCamDir + axis * 0.55);
+        vec3 g2 = normalize(uCamDir + axis * 1.15);
+        vec3 g3 = normalize(uCamDir + axis * 1.75);
+        vec3 g4 = normalize(uCamDir + axis * 2.35);
+        float a1 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g1))));
+        float a2 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g2))));
+        float a3 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g3))));
+        float a4 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g4))));
+        // Soft rim + fill per orb (reference: clear pink, cyan
+        // and violet ghosts). Sized and weighted to actually
+        // register against the azure, still translucent.
+        float orb1 = exp(-pow((a1 - 0.150) / 0.060, 2.0)) * 0.42 + exp(-pow(a1 / 0.170, 2.0)) * 0.38;
+        float orb2 = exp(-pow((a2 - 0.110) / 0.048, 2.0)) * 0.42 + exp(-pow(a2 / 0.130, 2.0)) * 0.38;
+        float orb3 = exp(-pow((a3 - 0.180) / 0.070, 2.0)) * 0.42 + exp(-pow(a3 / 0.200, 2.0)) * 0.38;
+        float orb4 = exp(-pow((a4 - 0.090) / 0.040, 2.0)) * 0.42 + exp(-pow(a4 / 0.105, 2.0)) * 0.38;
+        skyCol += gv * (vec3(0.62, 0.28, 0.42) * 0.105 * orb1
+                      + vec3(0.22, 0.52, 0.58) * 0.090 * orb2
+                      + vec3(0.42, 0.28, 0.62) * 0.075 * orb3
+                      + vec3(0.58, 0.42, 0.24) * 0.055 * orb4);
+      }
+    }
 #endif
 
 #ifdef SKY_CACHE_PASS
@@ -5793,6 +5910,8 @@ varying vec3 vCubeLocalNormal;
     gl_FragColor = vec4(skyCol, transmittance);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    // Sub-LSB dither: breaks 8-bit gradient banding, invisible as grain.
+    gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
 #endif
   }
 `,skyCacheVert=`
@@ -5809,6 +5928,8 @@ varying vec3 vCubeLocalNormal;
   uniform vec3 uCamDelta;
   uniform float uTime;
   uniform vec3 uSunDir;
+  uniform vec3 uCamDir;
+  uniform float uSimpleSky;
   uniform vec3 uHorizonColor;
   uniform vec2 uElevRange;
   varying vec3 vWorldDir;
@@ -5831,36 +5952,80 @@ varying vec3 vCubeLocalNormal;
     float sunDot = clamp(dot(dir, uSunDir), -1.0, 1.0);
     float posSunDot = max(sunDot, 0.0);
 
-    vec3 zenithColor = vec3(0.015, 0.080, 0.300);
-    vec3 midSkyColor = vec3(0.055, 0.195, 0.485);
-    vec3 sunWarmHaze = vec3(1.18, 1.11, 0.98);
-    vec3 horizonMist = mix(uHorizonColor * vec3(0.96, 1.00, 1.06), vec3(0.60, 0.75, 0.90), 0.52);
-
-    float horizonBand = exp(-max(up, 0.0) * 6.4);
+    // Daytime atmosphere, linear HDR tuned through ACESFilmic(1.08).
+    // Deep saturated azure matched to the reference photo, with
+    // pale haze confined to the lowest
+    // degrees at the horizon. The previous stops rendered a full
+    // step paler (#2c88ce mid, #75b0d6 low) and the horizon wash
+    // climbed halfway up the frame -- the "too light blue" read.
+    // Saturation comes from holding red/green down against blue,
+    // not from pushing blue up into cobalt.
+    vec3 zenithColor = vec3(0.020, 0.085, 0.240);
+    vec3 midSkyColor = vec3(0.030, 0.120, 0.305);
+    vec3 lowSkyColor = vec3(0.052, 0.160, 0.372);
+    vec3 sunWarmHaze = vec3(1.06, 1.00, 0.90);
+    // Horizon still anchored to the scene fog colour so the terrain
+    // edge dissolves into the sky, but weighted toward azure mist
+    // so ACES cannot desaturate it to pale grey-blue.
+    vec3 horizonMist = mix(uHorizonColor * vec3(0.62, 0.74, 0.95), vec3(0.145, 0.285, 0.525), 0.72);
+    float horizonBand = exp(-max(up, 0.0) * 7.5);
     float antiSun = clamp(-sunDot, 0.0, 1.0);
-    vec3 horizonColor = mix(horizonMist, sunWarmHaze * 0.62, pow(posSunDot, 3.0) * horizonBand * 0.34);
-    horizonColor = mix(horizonColor, uHorizonColor * vec3(0.86, 0.94, 1.05), antiSun * 0.15);
-    vec3 groundColor = vec3(0.022, 0.020, 0.016);
+    vec3 horizonColor = mix(horizonMist, vec3(0.42, 0.40, 0.36), pow(posSunDot, 4.0) * horizonBand * 0.45);
+    horizonColor = mix(horizonColor, vec3(0.085, 0.205, 0.435), antiSun * antiSun * 0.45);
+    vec3 groundColor = vec3(0.055, 0.075, 0.085);
 
     vec3 skyCol;
     if (up >= 0.0) {
-      float lowHaze = exp(-up * 6.2);
-      float upperAirmass = 1.0 - exp(-up * 2.15);
-      vec3 midTone = mix(midSkyColor, midSkyColor * vec3(0.88, 0.96, 1.06), antiSun * 0.18);
-      skyCol = mix(midTone, horizonColor, lowHaze);
-      skyCol = mix(skyCol, zenithColor, smoothstep(0.05, 0.82, upperAirmass));
+      // Airmass profile: pale haze confined to the lowest degrees,
+      // saturated azure through the low and mid sky (where most of
+      // the frame sits), deepening toward the zenith overhead.
+      skyCol = mix(horizonColor, lowSkyColor, smoothstep(0.0, 0.10, up));
+      skyCol = mix(skyCol, midSkyColor, smoothstep(0.07, 0.34, up));
+      skyCol = mix(skyCol, zenithColor, smoothstep(0.30, 0.85, up));
+      // Rayleigh phase brightening plus forward-scatter warming
+      // toward the sun; cooler and deeper opposite it.
+      skyCol *= 0.94 + 0.09 * sunDot * sunDot;
+      skyCol = mix(skyCol, skyCol * vec3(1.08, 1.02, 0.93), pow(posSunDot, 3.0) * horizonBand * 0.45);
+      skyCol = mix(skyCol, skyCol * vec3(0.86, 0.95, 1.08), antiSun * antiSun * 0.38);
     } else {
-      skyCol = mix(horizonMist, groundColor, smoothstep(0.0, -0.22, up));
+      skyCol = mix(horizonMist, groundColor, smoothstep(0.0, -0.25, up));
     }
 
-    float sunDisc = 0.0;
+    // Sun (reference-matched): an overexposed core with no visible
+    // disc edge -- layered bloom falloff dissolving into a broad
+    // aureole -- plus irregular diffraction rays and faint flare
+    // ghosts added after clouds so occlusion dims them together.
+    // The old sun was a hard-edged white ball with 16 identical
+    // laser spikes: a drawn symbol, not a photographed sun.
+    vec3 sunDisc = vec3(0.0);
     if (sunDot > 0.35) {
-      float mieWide = pow(posSunDot, 6.0) * 0.075;
-      float mieMed = pow(posSunDot, 32.0) * 0.26;
-      float mieTight = pow(posSunDot, 160.0) * 0.72;
-      float sunCorona = pow(posSunDot, 650.0) * 1.95;
-      sunDisc = smoothstep(0.99962, 0.99995, sunDot) * 12.0;
-      skyCol += sunWarmHaze * (mieWide + mieMed + mieTight + sunCorona);
+      // Forward-scatter (Mie) brightening around the sun, added
+      // before clouds so the deck occludes it like the real sky.
+      float mieBroad = pow(posSunDot, 5.0) * 0.018;
+      float mieMed = pow(posSunDot, 24.0) * 0.050;
+      float mieNear = pow(posSunDot, 180.0) * 0.130;
+      float mieCore = pow(posSunDot, 650.0) * 0.110;
+      skyCol += sunWarmHaze * (mieBroad + mieMed + mieNear + mieCore);
+      // Core: true disc softened past recognition by exposure.
+      // A tight Gaussian peak, a wider bloom shoulder and a
+      // feathered disc plateau sum to a white centre whose edge
+      // falls off continuously into the aureole -- no rim, no
+      // circle boundary for the eye to catch.
+      float sunAng = sqrt(max(0.0, 2.0 * (1.0 - sunDot)));
+      if (sunAng < 0.22) {
+        // Blown photographic core, ~3x the old pinpoint: plateau,
+        // peak and shoulder overlap so the white region is wide
+        // and its edge is a continuous exposure falloff, then a
+        // windowed skirt hands over to the aureole with no step
+        // at the branch boundary.
+        float discPlateau = (1.0 - smoothstep(0.028, 0.055, sunAng)) * 2.4;
+        float bloomPeak = exp(-pow(sunAng / 0.026, 2.0)) * 5.5;
+        float bloomShoulder = exp(-pow(sunAng / 0.065, 2.0)) * 1.5;
+        float bloomSkirt = exp(-sunAng / 0.11) * 0.35
+                         * (1.0 - smoothstep(0.14, 0.22, sunAng));
+        sunDisc = vec3(1.0, 0.992, 0.968)
+                * (discPlateau + bloomPeak + bloomShoulder + bloomSkirt);
+      }
     }
 
     float transmittance = 1.0;
@@ -5891,16 +6056,94 @@ varying vec3 vCubeLocalNormal;
       skyCol = skyCol * transmittance + cache.rgb;
     }
 
-    if (sunDot > 0.80) {
-      float aureole = pow(posSunDot, 280.0) * 0.42;
-      float aurFloor = mix(0.30, 0.05, clamp(uCloudCover, 0.0, 1.0));
-      skyCol += vec3(1.06, 1.01, 0.93) * aureole * (aurFloor + (1.0 - aurFloor) * transmittance);
+    float aurFloor = mix(0.30, 0.05, clamp(uCloudCover, 0.0, 1.0));
+    float sunVis = aurFloor + (1.0 - aurFloor) * transmittance;
+    if (sunDot > 0.86) {
+      // Aureole + diffraction rays, added after clouds: cloud
+      // crossing the sun dims halo, rays and core together
+      // (sunVis); under a closed deck the floor drops to a dim
+      // glow, no punch-through.
+      float ang = sqrt(max(0.0, 2.0 * (1.0 - sunDot)));
+      // Aureole with NO filled-disc term: every scale falls off
+      // steeply and the whole sum is windowed to exactly zero
+      // well before the sunDot > 0.86 gate (ang 0.53), so there
+      // is no circular halo boundary for the eye to catch. The
+      // old exp(-ang/0.50)*0.035 term was near-constant across
+      // the gate disc and drew that visible circle.
+      float aurWin = 1.0 - smoothstep(0.34, 0.52, ang);
+      float aurTight = exp(-pow(ang / 0.070, 2.0)) * 0.55;
+      float aurMid = exp(-pow(ang / 0.160, 2.0)) * 0.16;
+      float aurWide = exp(-ang / 0.22) * 0.045;
+      skyCol += (vec3(1.07, 1.01, 0.92) * aurTight
+               + vec3(1.02, 1.00, 0.96) * aurMid
+               + vec3(0.94, 0.97, 1.04) * aurWide) * aurWin * sunVis;
+      // Photographed diffraction wedges, not a needle starburst:
+      // only 10 rays, each ~6x broader than the old spikes, with
+      // hashed length/brightness/width (some barely there, a few
+      // long diagonals like the reference), angular spacing
+      // warped irregular, soft skirt around a soft centre, and
+      // radial falloff windowed out before the gate. The old
+      // 14+28 hairline spikes read as a drawn symbol.
+      vec3 t1 = normalize(cross(uSunDir, vec3(0.0, 1.0, 0.0)));
+      vec3 t2 = cross(uSunDir, t1);
+      float phi = atan(dot(dir, t2), dot(dir, t1)) + 0.42;
+      phi += 0.12 * sin(phi * 3.0 + 1.7) + 0.06 * sin(phi * 5.0 - 0.6);
+      float arc = max(ang, 0.030); // arc distance from ray axis
+      float sector = 6.28318531 / 10.0;
+      float rayIdx = floor(phi / sector + 0.5);
+      float dPhi = abs(phi - rayIdx * sector);
+      float rayId = mod(rayIdx, 10.0); // wrap: atan branch cut must not split a ray
+      float rndA = fract(sin(rayId * 127.1) * 43758.5453);
+      float rndB = fract(sin(rayId * 311.7) * 12543.1234);
+      float rayLen = mix(0.08, 0.27, rndA * rndA);
+      float rayAmp = mix(0.10, 0.50, pow(rndB, 1.5));
+      float rayW = mix(0.008, 0.015, rndA);
+      float rayCore = exp(-pow(dPhi * arc / rayW, 2.0));
+      float raySkirt = exp(-pow(dPhi * arc / (rayW * 2.6), 2.0)) * 0.35;
+      float rays = (rayCore + raySkirt) * exp(-ang / rayLen) * rayAmp;
+      // Rays emerge from inside the blown core, never from a point,
+      // and die out smoothly -- no gate edge, no needle tips.
+      rays *= smoothstep(0.015, 0.060, ang)
+            * (1.0 - smoothstep(0.32, 0.52, ang));
+      skyCol += vec3(1.0, 0.99, 0.96) * rays * sunVis;
     }
-    skyCol += vec3(1.0, 0.97, 0.90) * sunDisc * transmittance;
+    skyCol += sunDisc * transmittance;
+    if (uSimpleSky < 0.5) {
+      // Lens-flare ghosts along the sun-through-centre axis, only
+      // while the sun is in/near frame; dimmed with the sun. Real
+      // ghosts are large, faint, desaturated orbs with a slightly
+      // brighter rim -- not small saturated Gaussian blobs.
+      float sunCam = dot(uSunDir, uCamDir);
+      if (sunCam > 0.30) {
+        float gv = smoothstep(0.30, 0.80, sunCam) * sunVis;
+        vec3 axis = uCamDir - uSunDir;
+        vec3 g1 = normalize(uCamDir + axis * 0.55);
+        vec3 g2 = normalize(uCamDir + axis * 1.15);
+        vec3 g3 = normalize(uCamDir + axis * 1.75);
+        vec3 g4 = normalize(uCamDir + axis * 2.35);
+        float a1 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g1))));
+        float a2 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g2))));
+        float a3 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g3))));
+        float a4 = sqrt(max(0.0, 2.0 * (1.0 - dot(dir, g4))));
+        // Soft rim + fill per orb (reference: clear pink, cyan
+        // and violet ghosts). Sized and weighted to actually
+        // register against the azure, still translucent.
+        float orb1 = exp(-pow((a1 - 0.150) / 0.060, 2.0)) * 0.42 + exp(-pow(a1 / 0.170, 2.0)) * 0.38;
+        float orb2 = exp(-pow((a2 - 0.110) / 0.048, 2.0)) * 0.42 + exp(-pow(a2 / 0.130, 2.0)) * 0.38;
+        float orb3 = exp(-pow((a3 - 0.180) / 0.070, 2.0)) * 0.42 + exp(-pow(a3 / 0.200, 2.0)) * 0.38;
+        float orb4 = exp(-pow((a4 - 0.090) / 0.040, 2.0)) * 0.42 + exp(-pow(a4 / 0.105, 2.0)) * 0.38;
+        skyCol += gv * (vec3(0.62, 0.28, 0.42) * 0.105 * orb1
+                      + vec3(0.22, 0.52, 0.58) * 0.090 * orb2
+                      + vec3(0.42, 0.28, 0.62) * 0.075 * orb3
+                      + vec3(0.58, 0.42, 0.24) * 0.055 * orb4);
+      }
+    }
 
     gl_FragColor = vec4(skyCol, transmittance);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    // Sub-LSB dither: breaks 8-bit gradient banding, invisible as grain.
+    gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   }
 `;function Ere(e,t,n,a,i,s,r){let u=r.lambert?new Du({map:e.map?e.map.clone():void 0}):e.clone();if(u.color.setHex(16777215),r.lambert&&r.lambertBoost&&u.color.setRGB(1.08,1.08,1.08),u.side=pn,u.alphaTest=r.alphaTest??0.25,u.transparent=!1,u.depthWrite=!0,u.envMapIntensity=0.3,u.vertexColors=t,u instanceof ln){if(u.metalness=0,u.roughness=r.fastPbr?0.84:0.88,r.fastPbr)u.normalMap=null,u.roughnessMap=null}if(u.map)u.map=__skyDilateTex(u.map);u.alphaToCoverage=!!window.__SKY_MSAA__;let c=u instanceof ln?[u.map,u.normalMap,u.roughnessMap]:[u.map];for(let f of c)if(f)f.anisotropy=n,f.needsUpdate=!0;return u.customProgramCacheKey=()=>r.lambert?"polyhaven-meadow-grass-lambert-v13"+(r.streaks===!1?"-nostreak":"")+(r.mipBias?"-mip"+r.mipBias:""):r.fastPbr?"polyhaven-meadow-grass-fast-v11":"polyhaven-meadow-grass-pbr-v11",u.onBeforeCompile=(f)=>{let d=r.fadeInStart>0?Math.max(0,r.fadeInStart-1.5):0,p=r.fadeOutStart+(r.fadeOutRange+r.fadeOutSlope)*1.08+0.4;f.uniforms.uTime=i,f.uniforms.uSunDir={value:a},f.uniforms.uTerrainMap={value:s},f.uniforms.uClumpHeight={value:r.clumpHeight},f.uniforms.uMinDistSq={value:d*d},f.uniforms.uMaxDistSq={value:p*p},f.uniforms.uFadeInStart={value:r.fadeInStart},f.uniforms.uFadeInSpan={value:r.fadeInSpan},f.uniforms.uFadeOutStart={value:r.fadeOutStart},f.uniforms.uFadeOutRange={value:r.fadeOutRange},f.uniforms.uFadeOutSlope={value:r.fadeOutSlope},f.uniforms.uDensityKeep={value:r.densityKeep},f.uniforms.uWindAmp={value:r.windAmp},f.uniforms.uSssStrength={value:r.sssStrength},f.uniforms.uNearAlphaPow={value:r.nearAlphaPow??0.62},f.uniforms.uFarAlphaPow={value:r.farAlphaPow??0.28},f.vertexShader=`
       uniform float uTime;
@@ -6083,7 +6326,7 @@ varying vec3 vCubeLocalNormal;
         0.38,
         30.0
       ) * smoothstep(0.20, 0.88, vBladeH);${r.streaks===!1?"}":"}"}
-      `)},u}function rl(){return new Promise((e)=>{let t=!1,n=()=>{if(!t)t=!0,e()};requestAnimationFrame(n),setTimeout(n,120)})}var XK=[{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1}];async function YK(e,t,n,a={}){let i=Boolean(a.softwareGl),s=a.onStatus??(()=>{}),r=0,u=XK[0],c=4,f=12,d=new B(0.48,0.36,-0.8).normalize(),p=Math.min((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches&&Math.min(window.screen.width,window.screen.height)<=820)?8:16,n.capabilities.getMaxAnisotropy()),h=new Bu(n),g=i?null:h.fromScene(new v6,0.04);if(g)e.environment=g.texture,e.environmentIntensity=0.55;h.dispose();let y=new Xe("#bdd8ee");e.background=y,e.fog=new dm(y.getHex(),0.0025);let b=new Ox(13822207,4999204,1.15);b.name="SkyHemisphereLight",b.position.set(0,40,0),e.add(b);let v=new Uu(16774364,3.15);v.name="SunDirectionalLight",v.position.copy(d).multiplyScalar(42),v.castShadow=!0,v.shadow.mapSize.set(1280,1280),v.shadow.camera.near=2,v.shadow.camera.far=110,v.shadow.camera.left=-30,v.shadow.camera.right=30,v.shadow.camera.top=30,v.shadow.camera.bottom=-30,v.shadow.bias=-0.0003,v.shadow.normalBias=0.018,v.shadow.intensity=0.84,v.shadow.radius=4,e.add(v),n.shadowMap.autoUpdate=!1,n.shadowMap.needsUpdate=!0,s("Building sky and clouds…"),await rl();let m=Mre(),x=_re(),_=new Ko(600,64,32),M=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:0},uCloudSteps:{value:16},uCloudCover:{value:0},uSunDir:{value:d},uHorizonColor:{value:y.clone()},uWeatherTex:{value:m},uCloudVol:{value:x}},vertexShader:Tre,fragmentShader:wre,side:Wn,depthTest:!0,depthWrite:!1,fog:!1}),w=new Me(_,M);w.name="VolumetricSky",w.frustumCulled=!1,w.renderOrder=20,w.userData.nonPickable=!0,e.add(w);
+      `)},u}function rl(){return new Promise((e)=>{let t=!1,n=()=>{if(!t)t=!0,e()};requestAnimationFrame(n),setTimeout(n,120)})}var XK=[{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1},{near:1,midnear:1,midfar:1,far:1,horizon:1}];async function YK(e,t,n,a={}){let i=Boolean(a.softwareGl),s=a.onStatus??(()=>{}),r=0,u=XK[0],c=4,f=12,d=new B(0.48,0.36,-0.8).normalize(),p=Math.min((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches&&Math.min(window.screen.width,window.screen.height)<=820)?8:16,n.capabilities.getMaxAnisotropy()),h=new Bu(n),g=i?null:h.fromScene(new v6,0.04);if(g)e.environment=g.texture,e.environmentIntensity=0.55;h.dispose();let y=new Xe("#bdd8ee");e.background=y,e.fog=new dm(y.getHex(),0.0025);let b=new Ox(13822207,4999204,1.15);b.name="SkyHemisphereLight",b.position.set(0,40,0),e.add(b);let v=new Uu(16774364,3.15);v.name="SunDirectionalLight",v.position.copy(d).multiplyScalar(42),v.castShadow=!0,v.shadow.mapSize.set(1280,1280),v.shadow.camera.near=2,v.shadow.camera.far=110,v.shadow.camera.left=-30,v.shadow.camera.right=30,v.shadow.camera.top=30,v.shadow.camera.bottom=-30,v.shadow.bias=-0.0003,v.shadow.normalBias=0.018,v.shadow.intensity=0.84,v.shadow.radius=4,e.add(v),n.shadowMap.autoUpdate=!1,n.shadowMap.needsUpdate=!0,s("Building sky and clouds…"),await rl();let m=Mre(),x=_re(),_=new Ko(600,64,32),M=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:0},uCloudSteps:{value:16},uCloudCover:{value:0},uSunDir:{value:d},uCamDir:{value:new B(0,0,-1)},uHorizonColor:{value:y.clone()},uWeatherTex:{value:m},uCloudVol:{value:x}},vertexShader:Tre,fragmentShader:wre,side:Wn,depthTest:!0,depthWrite:!1,fog:!1}),w=new Me(_,M);w.name="VolumetricSky",w.frustumCulled=!1,w.renderOrder=20,w.userData.nonPickable=!0,e.add(w);
 // Direction-dome cloud cache (guarded). Bench confirmed the v14
 // direct raymarch costs ~16.7ms (60 -> 30 FPS). The exact v14
 // march now renders into an azimuth x elevation half-float dome
@@ -6137,13 +6380,13 @@ let skyRTs=[0,1].map(()=>new ma(2048,512,{type:La,minFilter:It,magFilter:It,dept
 let skySliceSrc=new Float32Array(32);
 let skySliceValid=new Float32Array(32);
 let skySliceAge=new Float32Array(32).fill(999);
-let skyCacheMat=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:0},uCloudSteps:{value:skyCacheSteps},uCloudCover:{value:0},uSunDir:M.uniforms.uSunDir,uHorizonColor:M.uniforms.uHorizonColor,uWeatherTex:M.uniforms.uWeatherTex,uCloudVol:M.uniforms.uCloudVol,uCamPos:{value:new B},uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)}},vertexShader:skyCacheVert,fragmentShader:wre,depthTest:!1,depthWrite:!1,fog:!1});
+let skyCacheMat=new Ya({uniforms:{uTime:{value:0},uSimpleSky:{value:0},uCloudSteps:{value:skyCacheSteps},uCloudCover:{value:0},uSunDir:M.uniforms.uSunDir,uCamDir:M.uniforms.uCamDir,uHorizonColor:M.uniforms.uHorizonColor,uWeatherTex:M.uniforms.uWeatherTex,uCloudVol:M.uniforms.uCloudVol,uCamPos:{value:new B},uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)}},vertexShader:skyCacheVert,fragmentShader:wre,depthTest:!1,depthWrite:!1,fog:!1});
 skyCacheMat.defines={SKY_CACHE_PASS:1};
 let skyCacheScene=new Ru,skyCacheMesh=new Me(new Pi(2,2),skyCacheMat);
 skyCacheMesh.frustumCulled=!1;
 skyCacheScene.add(skyCacheMesh);
 let skyCam=new An(60,1,0.1,10);
-let skyCompMat=new Ya({uniforms:{uSkyTexA:{value:skyRTs[0].texture},uCloudCover:{value:0},uDrift:{value:new B},uCamDelta:{value:new B},uWeatherTex:M.uniforms.uWeatherTex,uTime:M.uniforms.uTime,uSunDir:M.uniforms.uSunDir,uHorizonColor:M.uniforms.uHorizonColor,uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)}},vertexShader:Tre,fragmentShader:skyCompFrag,side:Wn,depthTest:!0,depthWrite:!1,fog:!1});
+let skyCompMat=new Ya({uniforms:{uSkyTexA:{value:skyRTs[0].texture},uCloudCover:{value:0},uDrift:{value:new B},uCamDelta:{value:new B},uWeatherTex:M.uniforms.uWeatherTex,uTime:M.uniforms.uTime,uSunDir:M.uniforms.uSunDir,uCamDir:M.uniforms.uCamDir,uSimpleSky:M.uniforms.uSimpleSky,uHorizonColor:M.uniforms.uHorizonColor,uElevRange:{value:new je(SKY_ELEV_MIN,SKY_ELEV_MAX)}},vertexShader:Tre,fragmentShader:skyCompFrag,side:Wn,depthTest:!0,depthWrite:!1,fog:!1});
 let wc=new Me(_,skyCompMat);wc.name="VolumetricSkyComposite",wc.frustumCulled=!1,wc.renderOrder=20,wc.userData.nonPickable=!0,wc.visible=false,e.add(wc);w.visible=true;
 let skyTimerExt=null,skyTimerChecked=!1,skyTimerQueue=[],skySliceGpuMs=null,skyStepsCooldown=0,skyUpdateCount=0;
 function skyCacheFail(_why){
@@ -6313,7 +6556,7 @@ ${xi}
 // there is. Its edge dissolves via terrain edge haze + fog + sky
 // (see the terrain fragment shader); expanding the map means
 // adding terrain, not rendering a fake ring beyond it.
-let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type:La,minFilter:It,magFilter:It}),Z=new An,W=new et,le=new et,J=new je,ie=new B,me=new B,Ce=new B,re=new B,ye=-0.28;s("Filling ponds and river…"),await rl();let Ie=GK(e,d,y,E,I.texture,q.texture);s("Planting trees and ferns…"),await rl();let De=kK(e,d,p);s("Growing grass…"),await rl();let We=D.uTerrainLookup.value;let He={value:0},ct=[],$e=[],tt=new Gn;tt.name="GrassChunks",tt.matrixAutoUpdate=!1,tt.visible=!i,e.add(tt);let Ct=new Set,ft=new Set,K=new Set([We]),j=!1,fe=(R)=>{ft.add(R);let Ge=R instanceof ln?[R.map,R.normalMap,R.roughnessMap]:[R.map];for(let Ne of Ge)if(Ne)K.add(Ne)},he=async(R,Ge)=>{if(j){R.traverse((te)=>{let ne=te;if(ne.isMesh){ne.geometry?.dispose();let ge=Array.isArray(ne.material)?ne.material:[ne.material];for(let _e of ge){if(!_e)continue;let N=_e;N.map?.dispose(),N.normalMap?.dispose(),N.roughnessMap?.dispose(),_e.dispose()}}});return}let Ne=new Map;R.traverse((te)=>{let ne=te;if(ne.isMesh&&ne.geometry&&ne.material)Ne.set(ne.name,ne)});let Ye=new wt,ve=new Xe,rt=new Xe,ke=new Xe,Ve=new et,Bt=new sn,P=new B,A=new B,Q=new B(0,1,0);for(let te of Ge){await rl();let ne=Ne.get(te.variantName);if(!ne)continue;let ge=ne.geometry;if(te.mergeVariants&&te.mergeVariants.length>0){let oe=[];for(let se of te.mergeVariants){let xe=Ne.get(se.variantName);if(!xe)continue;let Ee=xe.geometry.clone(),Oe=se.scale??1;P.set(se.ox,0,se.oz),Bt.setFromAxisAngle(Q,se.rotY),A.set(Oe,Oe,Oe),Ve.compose(P,Bt,A),Ee.applyMatrix4(Ve),oe.push(Ee)}if(oe.length>0){let se=tv(oe,!1);for(let xe of oe)xe.dispose();if(se)se.computeBoundingBox(),se.computeBoundingSphere(),ge=se}}if(te.geoKeep&&te.geoKeep<1&&ge.index){ge=ge.clone();let _idx=ge.index.array,_nv=ge.attributes.position.count,_par=new Int32Array(_nv);for(let _i=0;_i<_nv;_i++)_par[_i]=_i;let _find=(_x)=>{while(_par[_x]!==_x){_par[_x]=_par[_par[_x]];_x=_par[_x]}return _x};for(let _t=0;_t<_idx.length;_t+=3){_par[_find(_idx[_t])]=_find(_idx[_t+1]);_par[_find(_idx[_t+1])]=_find(_idx[_t+2])}let _keep=new Map,_out=[];for(let _t=0;_t<_idx.length;_t+=3){let _r=_find(_idx[_t]);if(!_keep.has(_r)){let _h=Math.sin(_r*127.1+te.seed*0.913)*43758.5453;_keep.set(_r,(_h-Math.floor(_h))<te.geoKeep)}if(_keep.get(_r))_out.push(_idx[_t],_idx[_t+1],_idx[_t+2])}if(_out.length>=3)ge.setIndex(_out)}Ct.add(ge);let _e=Array.isArray(ne.material)?ne.material[0]:ne.material;ft.add(_e);let N=Boolean(ge.getAttribute("color")),V=te.matOpts.fadeInStart>=90?"horizon":te.matOpts.fadeInStart>=45?"far":te.matOpts.fadeInStart>=21?"midfar":te.matOpts.fadeInStart>=5.5?"midnear":"near",ee=Ere(_e,N,V==="near"?p:V==="midnear"?Math.min(p,4):Math.min(p,2),d,He,We,{...te.matOpts,lambert:te.matOpts.lambert||V!=="near",lambertBoost:V==="near"||V==="midnear"});fe(ee);let O=Ka(te.seed);ve.setHex(te.tintMinHex),rt.setHex(te.tintMaxHex);let H=te.meadowSpan/te.chunksPerAxis,G=H/te.cellsPerChunk;for(let oe=0;oe<te.chunksPerAxis;oe++)for(let se=0;se<te.chunksPerAxis;se++){let xe=te.cellsPerChunk*te.cellsPerChunk,Ee=new ra(ge,ee,xe);Ee.name=`Grass${te.name}_${se}_${oe}`,Ee.matrixAutoUpdate=!1,Ee.renderOrder=11,Ee.castShadow=!1,Ee.receiveShadow=te.receiveShadow,Ee.userData.nonPickable=!0;let Oe=new Uint32Array(xe);for(let ze=0;ze<xe;ze++)Oe[ze]=ze;for(let ze=xe-1;ze>0;ze--){let nt=Math.floor(O()*(ze+1)),Ae=Oe[ze];Oe[ze]=Oe[nt],Oe[nt]=Ae}let be=0;for(let ze=0;ze<xe;ze++){let nt=Oe[ze]%te.cellsPerChunk,Ae=Math.floor(Oe[ze]/te.cellsPerChunk),ce=(nt+0.5)*G+(O()-0.5)*G*0.9,at=(Ae+0.5)*G+(O()-0.5)*G*0.9;Ye.position.set(ce,0,at),Ye.rotation.set((O()-0.5)*0.14,O()*Math.PI*2,(O()-0.5)*0.14);let Et=te.widthMin+O()*te.widthRange,gn=te.heightMin+O()*te.heightRange;Ye.scale.set(Et,gn,Et),Ye.updateMatrix(),Ee.setMatrixAt(be,Ye.matrix),ke.lerpColors(ve,rt,O()),Ee.setColorAt(be,ke),be++}if(Ee.count=Math.max(1,Math.round(be*u[V]*(i?0.12:1))),Ee.instanceMatrix.needsUpdate=!0,Ee.instanceColor)Ee.instanceColor.needsUpdate=!0;Ee.boundingSphere=new ga(new B(H*0.5,0.65,H*0.5),H*0.7072+(te.widthMin+te.widthRange)*0.5+0.8),tt.add(Ee),ct.push(Ee),$e.push({cx:se,cz:oe,chunkSpan:H,meadowSpan:te.meadowSpan,minDist:te.matOpts.fadeInStart>0?Math.max(0,te.matOpts.fadeInStart-1.5):0,maxDist:te.matOpts.fadeOutStart+(te.matOpts.fadeOutRange+te.matOpts.fadeOutSlope)*1.08+0.4,tag:V,capacity:xe,tris:(ge.index?ge.index.count:ge.attributes.position.count)/3})}}},ue=new km;window.__skyLoadModel(ue,"assets/grass/grass_tall.glb",(R)=>{he(R.scene,[{name:"NearTallDense",variantName:"grass_tall_b",mergeVariants:[{variantName:"grass_tall_b",ox:-0.24,oz:-0.16,rotY:0.25,scale:1.08},{variantName:"grass_tall_b",ox:0.24,oz:0.14,rotY:2.6,scale:1.04}],chunksPerAxis:9,cellsPerChunk:5,geoKeep:0.48,meadowSpan:36,widthMin:3.6,widthRange:0.75,heightMin:0.88,heightRange:0.38,receiveShadow:!1,seed:9547,tintMinHex:11457664,tintMaxHex:16318438,matOpts:{lambert:!0,clumpHeight:0.44,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.5,fadeOutRange:2.0,fadeOutSlope:0.7,densityKeep:1,windAmp:0.92,sssStrength:0.9,fastPbr:!0,alphaTest:0.10,nearAlphaPow:0.42,farAlphaPow:0.28}},{name:"NearTallHero",variantName:"grass_tall_a",chunksPerAxis:6,cellsPerChunk:5,geoKeep:0.58,meadowSpan:33,widthMin:2.3,widthRange:0.5,heightMin:0.92,heightRange:0.38,receiveShadow:!1,seed:9103,tintMinHex:11983500,tintMaxHex:16777215,matOpts:{clumpHeight:0.5,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.5,fadeOutRange:2.0,fadeOutSlope:0.7,densityKeep:1,windAmp:1.05,sssStrength:0.92,fastPbr:!1,alphaTest:0.12,lambert:!0,nearAlphaPow:0.48,farAlphaPow:0.32}},{name:"MidNearTallSward",variantName:"grass_tall_b",chunksPerAxis:12,cellsPerChunk:5,geoKeep:0.60,meadowSpan:96,widthMin:4.1,widthRange:0.9,heightMin:1.08,heightRange:0.42,receiveShadow:!1,seed:3557,tintMinHex:11457666,tintMaxHex:16056290,matOpts:{clumpHeight:0.44,fadeInStart:3.8,fadeInSpan:2.4,fadeOutStart:10.4,fadeOutRange:2.6,fadeOutSlope:0.9,densityKeep:1,windAmp:0.45,sssStrength:0.72,fastPbr:!0,alphaTest:0.14,streaks:!1,nearAlphaPow:0.52,farAlphaPow:0.34}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)}),window.__skyLoadModel(ue,"assets/grass/grass_bermuda.glb",(R)=>{he(R.scene,[{name:"NearBermudaDense",variantName:"bermuda_patch_a",mergeVariants:[{variantName:"bermuda_patch_a",ox:-0.18,oz:-0.14,rotY:0,scale:1},{variantName:"bermuda_patch_b",ox:0.2,oz:-0.1,rotY:1.57,scale:1}],chunksPerAxis:9,cellsPerChunk:4,geoKeep:0.48,meadowSpan:36,widthMin:3.8,widthRange:0.75,heightMin:1.08,heightRange:0.36,receiveShadow:!1,seed:5119,tintMinHex:11720838,tintMaxHex:16580586,matOpts:{lambert:!0,clumpHeight:0.35,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.5,fadeOutRange:2.0,fadeOutSlope:0.7,densityKeep:1,windAmp:0.78,sssStrength:0.86,fastPbr:!0,alphaTest:0.09,nearAlphaPow:0.36,farAlphaPow:0.2}},{name:"MidNearBermudaBlanket",variantName:"bermuda_far",chunksPerAxis:12,cellsPerChunk:5,geoKeep:0.66,meadowSpan:96,widthMin:4.4,widthRange:0.95,heightMin:1.22,heightRange:0.4,receiveShadow:!1,seed:6133,tintMinHex:11194494,tintMaxHex:15925214,matOpts:{clumpHeight:0.43,fadeInStart:3.8,fadeInSpan:2.4,fadeOutStart:10.4,fadeOutRange:2.6,fadeOutSlope:0.9,densityKeep:1,windAmp:0.38,sssStrength:0.72,fastPbr:!0,alphaTest:0.14,streaks:!1,nearAlphaPow:0.46,farAlphaPow:0.32}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)}),window.__skyLoadModel(ue,"assets/grass/grass_seed.glb",(R)=>{he(R.scene,[{name:"SeedMeadowA",variantName:"grass_seed_a",chunksPerAxis:7,cellsPerChunk:4,geoKeep:0.46,meadowSpan:68,widthMin:1.62,widthRange:0.46,heightMin:0.96,heightRange:0.36,receiveShadow:!1,seed:10211,tintMinHex:13823142,tintMaxHex:16187364,matOpts:{lambert:!0,clumpHeight:0.33,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.4,fadeOutSlope:0.9,densityKeep:0.95,windAmp:0.92,sssStrength:0.88,fastPbr:!0,alphaTest:0.16,streaks:!1,nearAlphaPow:0.62,farAlphaPow:0.28}},{name:"SeedMeadowB",variantName:"grass_seed_b",chunksPerAxis:7,cellsPerChunk:4,geoKeep:0.46,meadowSpan:68,widthMin:1.6,widthRange:0.44,heightMin:0.96,heightRange:0.36,receiveShadow:!1,seed:10729,tintMinHex:13954728,tintMaxHex:16318440,matOpts:{lambert:!0,clumpHeight:0.61,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.4,fadeOutSlope:0.9,densityKeep:0.95,windAmp:1.15,sssStrength:0.9,fastPbr:!0,alphaTest:0.16,streaks:!1,nearAlphaPow:0.62,farAlphaPow:0.28}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)}),window.__skyLoadModel(ue,"assets/grass/meadow_weeds.glb",(R)=>{he(R.scene,[{name:"DandelionA",variantName:"dandelion_a",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.38,heightMin:0.96,heightRange:0.34,receiveShadow:!1,seed:11213,tintMinHex:14873804,tintMaxHex:16777215,matOpts:{lambert:!0,clumpHeight:0.22,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.62,sssStrength:0.86,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}},{name:"DandelionB",variantName:"dandelion_b",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.38,heightMin:0.96,heightRange:0.32,receiveShadow:!1,seed:11657,tintMinHex:14873804,tintMaxHex:16777215,matOpts:{lambert:!0,clumpHeight:0.12,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.45,sssStrength:0.84,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}},{name:"MeadowWeedA",variantName:"weed_a",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.4,heightMin:0.98,heightRange:0.36,receiveShadow:!1,seed:12107,tintMinHex:14216898,tintMaxHex:16318440,matOpts:{lambert:!0,clumpHeight:0.16,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.5,sssStrength:0.82,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}},{name:"MeadowWeedB",variantName:"weed_b",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.38,heightMin:0.96,heightRange:0.34,receiveShadow:!1,seed:12541,tintMinHex:14216898,tintMaxHex:16318440,matOpts:{lambert:!0,clumpHeight:0.13,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.46,sssStrength:0.82,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)});let Le=new Ws,de=new et;s("Finishing touches…"),await rl();let Re=WK(d,p,He),Fe=0;return{getQualityTier(){return r},__diag:{sky:w,skyComposite:wc,skyCacheOk:skyCacheOk,skyLowOk:skyCacheOk,terrain:X,grassGroup:tt,flora:De,water:Ie,sun:v,software:i,terrainLookup:We,timeUniform:He},enhanceObjectMaterial(R){zK(R,d,He,0.78)},createBoxMesh(){return Re.createBoxMesh()},update(R,Ge){let _e0=performance.now();const _sys=window.__SKY_SCENE_SYSTEMS__||{terrain:1,grass:1,flora:1,water:1,world:1};Fe++,M.uniforms.uTime.value=R,He.value=R,D.uCameraXZ.value.set(Ge.position.x,Ge.position.z),D.uTime.value=R;let _ef0=performance.now();if(_sys.flora)De.update(R,Ge.position);let _ef1=performance.now();n.getDrawingBufferSize(J);let _wt=window.__SKY_ACTIVE_SCENE__==="water",_rf=_wt?0.85:0.58,_rcx=_wt?1920:1216,_rcy=_wt?1080:684,_qf=_wt?0.62:0.42,_qcx=_wt?1280:896,_qcy=_wt?720:504;let Ne=Math.max(320,Math.min(_rcx,Math.floor(J.x*_rf))),Ye=Math.max(180,Math.min(_rcy,Math.floor(J.y*_rf))),Ne2=Math.max(256,Math.min(_qcx,Math.floor(J.x*_qf))),Ye2=Math.max(144,Math.min(_qcy,Math.floor(J.y*_qf)));window.__SKY_WATER_RT__={reflW:Ne,reflH:Ye,refrW:Ne2,refrH:Ye2,scene:window.__SKY_ACTIVE_SCENE__||"meadow"};if(I.width!==Ne||I.height!==Ye)I.setSize(Ne,Ye);if(q.width!==Ne2||q.height!==Ye2)q.setSize(Ne2,Ye2);let ve=Ge;ve.updateMatrixWorld(),ve.getWorldPosition(ie),ve.getWorldDirection(me),Ce.set(0,1,0).applyQuaternion(ve.quaternion),Z.fov=ve.fov,Z.aspect=ve.aspect,Z.near=ve.near,Z.far=Math.min(ve.far,260),Z.updateProjectionMatrix(),Z.position.set(ie.x,2*ye-ie.y,ie.z),re.set(Z.position.x+me.x,Z.position.y-me.y,Z.position.z+me.z),Z.up.set(-Ce.x,Ce.y,-Ce.z),Z.lookAt(re),Z.updateMatrixWorld(),W.multiplyMatrices(Z.projectionMatrix,Z.matrixWorldInverse),de.multiplyMatrices(ve.projectionMatrix,ve.matrixWorldInverse),Le.setFromProjectionMatrix(de);let _e1=performance.now();let rt=Fe<=2;if(!rt){for(let ke of Ie.waterGroup.children)if(ke instanceof Me&&Le.intersectsObject(ke)){rt=!0;break}}if(_sys.water&&rt&&!i&&!window.__SKY_WATER_DISABLED__&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.water)){let ke=n.getRenderTarget(),Ve=n.autoClear,_wg=Ie.waterGroup.visible,_tt=tt.visible,_wc=wc.visible,_w=w.visible;try{n.autoClear=!0;Ie.waterGroup.visible=!1;tt.visible=!1;wc.visible=!1;if((Fe<=2||Fe%c===0)&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.waterRefr)){try{De.setCanopyAndBushesVisible(!1);w.visible=!1;D.uMirrorClip.value=2;n.setRenderTarget(q);n.render(e,Ge)}finally{D.uMirrorClip.value=0;w.visible=!0;De.setCanopyAndBushesVisible(!0)}}if((Fe<=2||Fe%c===1)&&ie.y>ye&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.waterRefl)){try{De.setReflectionMode(!0);M.uniforms.uSimpleSky.value=1;D.uMirrorClip.value=1;w.position.copy(Z.position);n.setRenderTarget(I);n.render(e,Z);le.copy(W)}finally{D.uMirrorClip.value=0;M.uniforms.uSimpleSky.value=0;De.setReflectionMode(!1)}}window.__SKY_WATER_FAILS__=0}catch(_we){window.__SKY_WATER_FAILS__=(window.__SKY_WATER_FAILS__||0)+1;window.__SKY_WATER_PASS_ERROR__=String(_we&&_we.message||_we);if(window.__SKY_WATER_FAILS__>=3){window.__SKY_WATER_DISABLED__=!0;console.warn("[SkyAtmos] water reflection/refraction passes disabled after repeated failure; flora restored:",_we)}else console.warn("[SkyAtmos] water pass failed, flora restored:",_we)}finally{try{De.setCanopyAndBushesVisible(!0)}catch(_e){}try{De.setReflectionMode(!1)}catch(_e){}Ie.waterGroup.visible=_wg;tt.visible=_tt;wc.visible=_wc;w.visible=_w;D.uMirrorClip.value=0;n.setRenderTarget(ke);n.autoClear=Ve}}let _e2=performance.now();let _skyT0=performance.now();
+let I=new ma(640,360,{type:La,minFilter:It,magFilter:It}),q=new ma(640,360,{type:La,minFilter:It,magFilter:It}),Z=new An,W=new et,le=new et,J=new je,ie=new B,me=new B,Ce=new B,re=new B,ye=-0.28;s("Filling ponds and river…"),await rl();let Ie=GK(e,d,y,E,I.texture,q.texture);s("Planting trees and ferns…"),await rl();let De=kK(e,d,p);s("Growing grass…"),await rl();let We=D.uTerrainLookup.value;let He={value:0},ct=[],$e=[],tt=new Gn;tt.name="GrassChunks",tt.matrixAutoUpdate=!1,tt.visible=!i,e.add(tt);let Ct=new Set,ft=new Set,K=new Set([We]),j=!1,fe=(R)=>{ft.add(R);let Ge=R instanceof ln?[R.map,R.normalMap,R.roughnessMap]:[R.map];for(let Ne of Ge)if(Ne)K.add(Ne)},he=async(R,Ge)=>{if(j){R.traverse((te)=>{let ne=te;if(ne.isMesh){ne.geometry?.dispose();let ge=Array.isArray(ne.material)?ne.material:[ne.material];for(let _e of ge){if(!_e)continue;let N=_e;N.map?.dispose(),N.normalMap?.dispose(),N.roughnessMap?.dispose(),_e.dispose()}}});return}let Ne=new Map;R.traverse((te)=>{let ne=te;if(ne.isMesh&&ne.geometry&&ne.material)Ne.set(ne.name,ne)});let Ye=new wt,ve=new Xe,rt=new Xe,ke=new Xe,Ve=new et,Bt=new sn,P=new B,A=new B,Q=new B(0,1,0);for(let te of Ge){await rl();let ne=Ne.get(te.variantName);if(!ne)continue;let ge=ne.geometry;if(te.mergeVariants&&te.mergeVariants.length>0){let oe=[];for(let se of te.mergeVariants){let xe=Ne.get(se.variantName);if(!xe)continue;let Ee=xe.geometry.clone(),Oe=se.scale??1;P.set(se.ox,0,se.oz),Bt.setFromAxisAngle(Q,se.rotY),A.set(Oe,Oe,Oe),Ve.compose(P,Bt,A),Ee.applyMatrix4(Ve),oe.push(Ee)}if(oe.length>0){let se=tv(oe,!1);for(let xe of oe)xe.dispose();if(se)se.computeBoundingBox(),se.computeBoundingSphere(),ge=se}}if(te.geoKeep&&te.geoKeep<1&&ge.index){ge=ge.clone();let _idx=ge.index.array,_nv=ge.attributes.position.count,_par=new Int32Array(_nv);for(let _i=0;_i<_nv;_i++)_par[_i]=_i;let _find=(_x)=>{while(_par[_x]!==_x){_par[_x]=_par[_par[_x]];_x=_par[_x]}return _x};for(let _t=0;_t<_idx.length;_t+=3){_par[_find(_idx[_t])]=_find(_idx[_t+1]);_par[_find(_idx[_t+1])]=_find(_idx[_t+2])}let _keep=new Map,_out=[];for(let _t=0;_t<_idx.length;_t+=3){let _r=_find(_idx[_t]);if(!_keep.has(_r)){let _h=Math.sin(_r*127.1+te.seed*0.913)*43758.5453;_keep.set(_r,(_h-Math.floor(_h))<te.geoKeep)}if(_keep.get(_r))_out.push(_idx[_t],_idx[_t+1],_idx[_t+2])}if(_out.length>=3)ge.setIndex(_out)}Ct.add(ge);let _e=Array.isArray(ne.material)?ne.material[0]:ne.material;ft.add(_e);let N=Boolean(ge.getAttribute("color")),V=te.matOpts.fadeInStart>=90?"horizon":te.matOpts.fadeInStart>=45?"far":te.matOpts.fadeInStart>=21?"midfar":te.matOpts.fadeInStart>=5.5?"midnear":"near",ee=Ere(_e,N,V==="near"?p:V==="midnear"?Math.min(p,4):Math.min(p,2),d,He,We,{...te.matOpts,lambert:te.matOpts.lambert||V!=="near",lambertBoost:V==="near"||V==="midnear"});fe(ee);let O=Ka(te.seed);ve.setHex(te.tintMinHex),rt.setHex(te.tintMaxHex);let H=te.meadowSpan/te.chunksPerAxis,G=H/te.cellsPerChunk;for(let oe=0;oe<te.chunksPerAxis;oe++)for(let se=0;se<te.chunksPerAxis;se++){let xe=te.cellsPerChunk*te.cellsPerChunk,Ee=new ra(ge,ee,xe);Ee.name=`Grass${te.name}_${se}_${oe}`,Ee.matrixAutoUpdate=!1,Ee.renderOrder=11,Ee.castShadow=!1,Ee.receiveShadow=te.receiveShadow,Ee.userData.nonPickable=!0;let Oe=new Uint32Array(xe);for(let ze=0;ze<xe;ze++)Oe[ze]=ze;for(let ze=xe-1;ze>0;ze--){let nt=Math.floor(O()*(ze+1)),Ae=Oe[ze];Oe[ze]=Oe[nt],Oe[nt]=Ae}let be=0;for(let ze=0;ze<xe;ze++){let nt=Oe[ze]%te.cellsPerChunk,Ae=Math.floor(Oe[ze]/te.cellsPerChunk),ce=(nt+0.5)*G+(O()-0.5)*G*0.9,at=(Ae+0.5)*G+(O()-0.5)*G*0.9;Ye.position.set(ce,0,at),Ye.rotation.set((O()-0.5)*0.14,O()*Math.PI*2,(O()-0.5)*0.14);let Et=te.widthMin+O()*te.widthRange,gn=te.heightMin+O()*te.heightRange;Ye.scale.set(Et,gn,Et),Ye.updateMatrix(),Ee.setMatrixAt(be,Ye.matrix),ke.lerpColors(ve,rt,O()),Ee.setColorAt(be,ke),be++}if(Ee.count=Math.max(1,Math.round(be*u[V]*(i?0.12:1))),Ee.instanceMatrix.needsUpdate=!0,Ee.instanceColor)Ee.instanceColor.needsUpdate=!0;Ee.boundingSphere=new ga(new B(H*0.5,0.65,H*0.5),H*0.7072+(te.widthMin+te.widthRange)*0.5+0.8),tt.add(Ee),ct.push(Ee),$e.push({cx:se,cz:oe,chunkSpan:H,meadowSpan:te.meadowSpan,minDist:te.matOpts.fadeInStart>0?Math.max(0,te.matOpts.fadeInStart-1.5):0,maxDist:te.matOpts.fadeOutStart+(te.matOpts.fadeOutRange+te.matOpts.fadeOutSlope)*1.08+0.4,tag:V,capacity:xe,tris:(ge.index?ge.index.count:ge.attributes.position.count)/3})}}},ue=new km;window.__skyLoadModel(ue,"assets/grass/grass_tall.glb",(R)=>{he(R.scene,[{name:"NearTallDense",variantName:"grass_tall_b",mergeVariants:[{variantName:"grass_tall_b",ox:-0.24,oz:-0.16,rotY:0.25,scale:1.08},{variantName:"grass_tall_b",ox:0.24,oz:0.14,rotY:2.6,scale:1.04}],chunksPerAxis:9,cellsPerChunk:5,geoKeep:0.48,meadowSpan:36,widthMin:3.6,widthRange:0.75,heightMin:0.88,heightRange:0.38,receiveShadow:!1,seed:9547,tintMinHex:11457664,tintMaxHex:16318438,matOpts:{lambert:!0,clumpHeight:0.44,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.5,fadeOutRange:2.0,fadeOutSlope:0.7,densityKeep:1,windAmp:0.92,sssStrength:0.9,fastPbr:!0,alphaTest:0.10,nearAlphaPow:0.42,farAlphaPow:0.28}},{name:"NearTallHero",variantName:"grass_tall_a",chunksPerAxis:6,cellsPerChunk:5,geoKeep:0.58,meadowSpan:33,widthMin:2.3,widthRange:0.5,heightMin:0.92,heightRange:0.38,receiveShadow:!1,seed:9103,tintMinHex:11983500,tintMaxHex:16777215,matOpts:{clumpHeight:0.5,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.5,fadeOutRange:2.0,fadeOutSlope:0.7,densityKeep:1,windAmp:1.05,sssStrength:0.92,fastPbr:!1,alphaTest:0.12,lambert:!0,nearAlphaPow:0.48,farAlphaPow:0.32}},{name:"MidNearTallSward",variantName:"grass_tall_b",chunksPerAxis:12,cellsPerChunk:5,geoKeep:0.60,meadowSpan:96,widthMin:4.1,widthRange:0.9,heightMin:1.08,heightRange:0.42,receiveShadow:!1,seed:3557,tintMinHex:11457666,tintMaxHex:16056290,matOpts:{clumpHeight:0.44,fadeInStart:3.8,fadeInSpan:2.4,fadeOutStart:10.4,fadeOutRange:2.6,fadeOutSlope:0.9,densityKeep:1,windAmp:0.45,sssStrength:0.72,fastPbr:!0,alphaTest:0.14,streaks:!1,nearAlphaPow:0.52,farAlphaPow:0.34}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)}),window.__skyLoadModel(ue,"assets/grass/grass_bermuda.glb",(R)=>{he(R.scene,[{name:"NearBermudaDense",variantName:"bermuda_patch_a",mergeVariants:[{variantName:"bermuda_patch_a",ox:-0.18,oz:-0.14,rotY:0,scale:1},{variantName:"bermuda_patch_b",ox:0.2,oz:-0.1,rotY:1.57,scale:1}],chunksPerAxis:9,cellsPerChunk:4,geoKeep:0.48,meadowSpan:36,widthMin:3.8,widthRange:0.75,heightMin:1.08,heightRange:0.36,receiveShadow:!1,seed:5119,tintMinHex:11720838,tintMaxHex:16580586,matOpts:{lambert:!0,clumpHeight:0.35,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.5,fadeOutRange:2.0,fadeOutSlope:0.7,densityKeep:1,windAmp:0.78,sssStrength:0.86,fastPbr:!0,alphaTest:0.09,nearAlphaPow:0.36,farAlphaPow:0.2}},{name:"MidNearBermudaBlanket",variantName:"bermuda_far",chunksPerAxis:12,cellsPerChunk:5,geoKeep:0.66,meadowSpan:96,widthMin:4.4,widthRange:0.95,heightMin:1.22,heightRange:0.4,receiveShadow:!1,seed:6133,tintMinHex:11194494,tintMaxHex:15925214,matOpts:{clumpHeight:0.43,fadeInStart:3.8,fadeInSpan:2.4,fadeOutStart:10.4,fadeOutRange:2.6,fadeOutSlope:0.9,densityKeep:1,windAmp:0.38,sssStrength:0.72,fastPbr:!0,alphaTest:0.14,streaks:!1,nearAlphaPow:0.46,farAlphaPow:0.32}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)}),window.__skyLoadModel(ue,"assets/grass/grass_seed.glb",(R)=>{he(R.scene,[{name:"SeedMeadowA",variantName:"grass_seed_a",chunksPerAxis:7,cellsPerChunk:4,geoKeep:0.46,meadowSpan:68,widthMin:1.62,widthRange:0.46,heightMin:0.96,heightRange:0.36,receiveShadow:!1,seed:10211,tintMinHex:13823142,tintMaxHex:16187364,matOpts:{lambert:!0,clumpHeight:0.33,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.4,fadeOutSlope:0.9,densityKeep:0.95,windAmp:0.92,sssStrength:0.88,fastPbr:!0,alphaTest:0.16,streaks:!1,nearAlphaPow:0.62,farAlphaPow:0.28}},{name:"SeedMeadowB",variantName:"grass_seed_b",chunksPerAxis:7,cellsPerChunk:4,geoKeep:0.46,meadowSpan:68,widthMin:1.6,widthRange:0.44,heightMin:0.96,heightRange:0.36,receiveShadow:!1,seed:10729,tintMinHex:13954728,tintMaxHex:16318440,matOpts:{lambert:!0,clumpHeight:0.61,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.4,fadeOutSlope:0.9,densityKeep:0.95,windAmp:1.15,sssStrength:0.9,fastPbr:!0,alphaTest:0.16,streaks:!1,nearAlphaPow:0.62,farAlphaPow:0.28}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)}),window.__skyLoadModel(ue,"assets/grass/meadow_weeds.glb",(R)=>{he(R.scene,[{name:"DandelionA",variantName:"dandelion_a",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.38,heightMin:0.96,heightRange:0.34,receiveShadow:!1,seed:11213,tintMinHex:14873804,tintMaxHex:16777215,matOpts:{lambert:!0,clumpHeight:0.22,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.62,sssStrength:0.86,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}},{name:"DandelionB",variantName:"dandelion_b",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.38,heightMin:0.96,heightRange:0.32,receiveShadow:!1,seed:11657,tintMinHex:14873804,tintMaxHex:16777215,matOpts:{lambert:!0,clumpHeight:0.12,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.45,sssStrength:0.84,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}},{name:"MeadowWeedA",variantName:"weed_a",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.4,heightMin:0.98,heightRange:0.36,receiveShadow:!1,seed:12107,tintMinHex:14216898,tintMaxHex:16318440,matOpts:{lambert:!0,clumpHeight:0.16,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.5,sssStrength:0.82,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}},{name:"MeadowWeedB",variantName:"weed_b",chunksPerAxis:6,cellsPerChunk:2,geoKeep:0.6,meadowSpan:62,widthMin:1.78,widthRange:0.38,heightMin:0.96,heightRange:0.34,receiveShadow:!1,seed:12541,tintMinHex:14216898,tintMaxHex:16318440,matOpts:{lambert:!0,clumpHeight:0.13,fadeInStart:-1,fadeInSpan:0,fadeOutStart:6.8,fadeOutRange:2.2,fadeOutSlope:0.8,densityKeep:0.92,windAmp:0.46,sssStrength:0.82,fastPbr:!0,alphaTest:0.20,nearAlphaPow:0.72,streaks:!1,farAlphaPow:0.32}}]).catch((Ge)=>{console.warn("Grass layer failed to spawn:",Ge)})},void 0,(R)=>{console.warn("Failed to load grass model (scene continues without it):",R)});let Le=new Ws,de=new et;s("Finishing touches…"),await rl();let Re=WK(d,p,He),Fe=0;return{getQualityTier(){return r},__diag:{sky:w,skyComposite:wc,skyCacheOk:skyCacheOk,skyLowOk:skyCacheOk,terrain:X,grassGroup:tt,flora:De,water:Ie,sun:v,software:i,terrainLookup:We,timeUniform:He},enhanceObjectMaterial(R){zK(R,d,He,0.78)},createBoxMesh(){return Re.createBoxMesh()},update(R,Ge){let _e0=performance.now();const _sys=window.__SKY_SCENE_SYSTEMS__||{terrain:1,grass:1,flora:1,water:1,world:1};Fe++,M.uniforms.uTime.value=R,M.uniforms.uCamDir.value.set(0,0,-1).applyQuaternion(Ge.quaternion),He.value=R,D.uCameraXZ.value.set(Ge.position.x,Ge.position.z),D.uTime.value=R;let _ef0=performance.now();if(_sys.flora)De.update(R,Ge.position);let _ef1=performance.now();n.getDrawingBufferSize(J);let _wt=window.__SKY_ACTIVE_SCENE__==="water",_rf=_wt?0.85:0.58,_rcx=_wt?1920:1216,_rcy=_wt?1080:684,_qf=_wt?0.62:0.42,_qcx=_wt?1280:896,_qcy=_wt?720:504;let Ne=Math.max(320,Math.min(_rcx,Math.floor(J.x*_rf))),Ye=Math.max(180,Math.min(_rcy,Math.floor(J.y*_rf))),Ne2=Math.max(256,Math.min(_qcx,Math.floor(J.x*_qf))),Ye2=Math.max(144,Math.min(_qcy,Math.floor(J.y*_qf)));window.__SKY_WATER_RT__={reflW:Ne,reflH:Ye,refrW:Ne2,refrH:Ye2,scene:window.__SKY_ACTIVE_SCENE__||"meadow"};if(I.width!==Ne||I.height!==Ye)I.setSize(Ne,Ye);if(q.width!==Ne2||q.height!==Ye2)q.setSize(Ne2,Ye2);let ve=Ge;ve.updateMatrixWorld(),ve.getWorldPosition(ie),ve.getWorldDirection(me),Ce.set(0,1,0).applyQuaternion(ve.quaternion),Z.fov=ve.fov,Z.aspect=ve.aspect,Z.near=ve.near,Z.far=Math.min(ve.far,260),Z.updateProjectionMatrix(),Z.position.set(ie.x,2*ye-ie.y,ie.z),re.set(Z.position.x+me.x,Z.position.y-me.y,Z.position.z+me.z),Z.up.set(-Ce.x,Ce.y,-Ce.z),Z.lookAt(re),Z.updateMatrixWorld(),W.multiplyMatrices(Z.projectionMatrix,Z.matrixWorldInverse),de.multiplyMatrices(ve.projectionMatrix,ve.matrixWorldInverse),Le.setFromProjectionMatrix(de);let _e1=performance.now();let rt=Fe<=2;if(!rt){for(let ke of Ie.waterGroup.children)if(ke instanceof Me&&Le.intersectsObject(ke)){rt=!0;break}}if(_sys.water&&rt&&!i&&!window.__SKY_WATER_DISABLED__&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.water)){let ke=n.getRenderTarget(),Ve=n.autoClear,_wg=Ie.waterGroup.visible,_tt=tt.visible,_wc=wc.visible,_w=w.visible;try{n.autoClear=!0;Ie.waterGroup.visible=!1;tt.visible=!1;wc.visible=!1;if((Fe<=2||Fe%c===0)&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.waterRefr)){try{De.setCanopyAndBushesVisible(!1);w.visible=!1;D.uMirrorClip.value=2;n.setRenderTarget(q);n.render(e,Ge)}finally{D.uMirrorClip.value=0;w.visible=!0;De.setCanopyAndBushesVisible(!0)}}if((Fe<=2||Fe%c===1)&&ie.y>ye&&!(window.__SKY_DIAG_FLAGS__&&window.__SKY_DIAG_FLAGS__.waterRefl)){try{De.setReflectionMode(!0);M.uniforms.uSimpleSky.value=1;D.uMirrorClip.value=1;w.position.copy(Z.position);n.setRenderTarget(I);n.render(e,Z);le.copy(W)}finally{D.uMirrorClip.value=0;M.uniforms.uSimpleSky.value=0;De.setReflectionMode(!1)}}window.__SKY_WATER_FAILS__=0}catch(_we){window.__SKY_WATER_FAILS__=(window.__SKY_WATER_FAILS__||0)+1;window.__SKY_WATER_PASS_ERROR__=String(_we&&_we.message||_we);if(window.__SKY_WATER_FAILS__>=3){window.__SKY_WATER_DISABLED__=!0;console.warn("[SkyAtmos] water reflection/refraction passes disabled after repeated failure; flora restored:",_we)}else console.warn("[SkyAtmos] water pass failed, flora restored:",_we)}finally{try{De.setCanopyAndBushesVisible(!0)}catch(_e){}try{De.setReflectionMode(!1)}catch(_e){}Ie.waterGroup.visible=_wg;tt.visible=_tt;wc.visible=_wc;w.visible=_w;D.uMirrorClip.value=0;n.setRenderTarget(ke);n.autoClear=Ve}}let _e2=performance.now();let _skyT0=performance.now();
 {
   const _diagFlags=window.__SKY_DIAG_FLAGS__||{};
   if(window.__SKY_FORCE_VOLUMETRIC__)M.uniforms.uSimpleSky.value=0;

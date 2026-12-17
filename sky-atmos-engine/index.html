@@ -27,7 +27,7 @@
     <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/grass_bermuda.glb" data-sky-asset="assets/grass/grass_bermuda.glb" />
     <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/grass_seed.glb" data-sky-asset="assets/grass/grass_seed.glb" />
     <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/meadow_weeds.glb" data-sky-asset="assets/grass/meadow_weeds.glb" />
-        <style>
+    <style>
       html, body { margin: 0; height: 100%; background: #050505; }
       #sky-boot {
         position: fixed; inset: 0; z-index: 9999;
@@ -798,7 +798,7 @@
           coverPct: null, // bench-pinned cloud cover % (null = slider owns it)
           sliceTimer: false, // bench cover phases: slice GPU timer instead of frame timer
           skyNoGrad: false, // split: atmosphere gradient compiled out (direct)
-          skyNoSun: false, // split: sun disc/corona/glare/starburst out (direct)
+          skyNoSun: false, // split: sun disc/starburst/flare/Mie out (direct)
           clouds: false, // split: cloud raymarch compiled out (direct)
           skyNoGrain: false, // split: moisture grain + cirrus compiled out (direct)
           terrain: false,
@@ -1386,7 +1386,7 @@
           { id: 'fullCover', label: 'Cloud cover 100% full overcast (cache, sun occluded)', diag: true, coverPct: 100, sliceTimer: true, settleMs: 3800 },
           { id: 'skyDirect', label: 'Sky direct full-res (before, uncached ~30 FPS ref)', diag: true, flags: { skyDirect: true }, settleMs: 1800 },
           { id: 'skyNoGrad', label: 'Sky gradient off (direct)', diag: true, flags: { skyDirect: true, skyNoGrad: true } },
-          { id: 'skyNoSun', label: 'Sky sun+glare off (direct)', diag: true, flags: { skyDirect: true, skyNoSun: true } },
+          { id: 'skyNoSun', label: 'Sky sun disc+starburst+flare off (direct)', diag: true, flags: { skyDirect: true, skyNoSun: true } },
           { id: 'clouds', label: 'Sky cloud raymarch off (direct)', diag: true, flags: { skyDirect: true, clouds: true } },
           { id: 'skyNoGrain', label: 'Sky grain+cirrus off (direct)', diag: true, flags: { skyDirect: true, skyNoGrain: true } },
           { id: 'sky', label: 'Sky mesh off (gradient+sun+clouds)' },
@@ -1813,7 +1813,7 @@
               'next epoch dome in the spare target (never whole cache), ' +
               'displayed dome drift-compensated live so cloud motion is ' +
               'smooth at frame rate, raymarch steps ' + (sc.steps != null ? sc.steps : '?') +
-              ' jittered, sun/glare live full-res, valid ' +
+              ' jittered, sun disc/starburst live full-res, valid ' +
               (sc.validSlices != null ? sc.validSlices : '?') + '/' +
               (sc.slices || 12) + ' slices, ' +
               (sc.updates != null ? sc.updates : '?') +
@@ -1829,7 +1829,7 @@
             );
             [
               ['skyNoGrad', 'atmosphere gradient'],
-              ['skyNoSun', 'sun + glare (disc/corona/starburst)'],
+              ['skyNoSun', 'sun disc + starburst + flare + Mie'],
               ['clouds', 'cloud raymarch'],
               ['skyNoGrain', 'grain + cirrus'],
               ['sky', 'whole sky mesh'],
@@ -1938,7 +1938,7 @@
                 }
               }
               lines.push(
-                '  Sun disc/glare occluded by cached transmittance, ' +
+                '  Sun disc/rays/flare occluded by cached transmittance, ' +
                 'scaling with cover; directional sun dims above 40% ' +
                 '(judge look with the slider / Sky & Clouds > Overcast).'
               );
@@ -2026,7 +2026,7 @@
             'the composite -- wind translation + camera parallax -- so ' +
             'clouds move smoothly at frame rate with no slice stepping ' +
             'or crossfade) with ' +
-            'sun/glare/disc/starburst live full-res occluded by cached ' +
+            'sun disc/starburst/flare live full-res occluded by cached ' +
             'transmittance; Y A/Bs against the original direct ' +
             'full-res sky. Sky-split phases compile each part out of ' +
             'the direct sky (defines), so part ms are real bypasses. ' +
@@ -3408,7 +3408,7 @@
           ],
           sky: [
             { name: 'Sun disc', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.37 },
-              caption: 'Sun disc: cloud crossing the sun. Disc/glare must dim through cloud (occlusion), never punch through or dot.' },
+              caption: 'Sun disc: cloud crossing the sun. Disc, starburst rays and flare must dim through cloud (occlusion), never punch through or dot.' },
             { name: 'Cloud edge', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: SUN_YAW, pitch: 0.62 },
               caption: 'Cloud edge: silver lining and edge detail above the sun. Judge soft-but-formed edges vs dotted or shaking cache steps.' },
             { name: 'Horizon', cover: 40, view: { x: 0, y: 2.2, z: 5, yaw: -0.15, pitch: 0.06 },
