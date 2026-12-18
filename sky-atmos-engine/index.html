@@ -14,19 +14,26 @@
     <!-- Model files, declared as real references so the hosted page can
          resolve/rewrite them even when its document base cannot parse a
          bare relative path for fetch(). __skyLoadModel reads these hrefs. -->
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/island_tree_01.glb" data-sky-asset="assets/trees/island_tree_01.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/island_tree_01_lod.glb" data-sky-asset="assets/trees/island_tree_01_lod.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/tree_small_02.glb" data-sky-asset="assets/trees/tree_small_02.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/tree_small_02_lod.glb" data-sky-asset="assets/trees/tree_small_02_lod.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/island_tree_02.glb" data-sky-asset="assets/trees/island_tree_02.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/island_tree_02_lod.glb" data-sky-asset="assets/trees/island_tree_02_lod.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/fir_sapling.glb" data-sky-asset="assets/trees/fir_sapling.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/fir_sapling_lod.glb" data-sky-asset="assets/trees/fir_sapling_lod.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/fern_02.glb" data-sky-asset="assets/bushes/fern_02.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/grass_tall.glb" data-sky-asset="assets/grass/grass_tall.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/grass_bermuda.glb" data-sky-asset="assets/grass/grass_bermuda.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/grass_seed.glb" data-sky-asset="assets/grass/grass_seed.glb" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/models/meadow_weeds.glb" data-sky-asset="assets/grass/meadow_weeds.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/island_tree_01.glb" data-sky-asset="assets/trees/island_tree_01.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/island_tree_01_lod.glb" data-sky-asset="assets/trees/island_tree_01_lod.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/tree_small_02.glb" data-sky-asset="assets/trees/tree_small_02.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/tree_small_02_lod.glb" data-sky-asset="assets/trees/tree_small_02_lod.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/island_tree_02.glb" data-sky-asset="assets/trees/island_tree_02.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/island_tree_02_lod.glb" data-sky-asset="assets/trees/island_tree_02_lod.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/fir_sapling.glb" data-sky-asset="assets/trees/fir_sapling.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/trees/fir_sapling_lod.glb" data-sky-asset="assets/trees/fir_sapling_lod.glb" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="assets/bushes/fern_02.glb" data-sky-asset="assets/bushes/fern_02.glb" />
+    <!-- "Realistic Trees Collection" (https://skfb.ly/pDzJR) by Jungle Jim,
+         CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Trees &
+         Leaves test scene only; loaded lazily on first entering it. -->
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree0_large.glb" data-sky-asset="assets/trees/realistic/tree_eztree0_large.glb" />
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree0_medium010.glb" data-sky-asset="assets/trees/realistic/tree_eztree0_medium010.glb" />
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree0_medium011.glb" data-sky-asset="assets/trees/realistic/tree_eztree0_medium011.glb" />
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree1_bush006.glb" data-sky-asset="assets/trees/realistic/tree_eztree1_bush006.glb" />
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree1_large001.glb" data-sky-asset="assets/trees/realistic/tree_eztree1_large001.glb" />
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree1_large009.glb" data-sky-asset="assets/trees/realistic/tree_eztree1_large009.glb" />
+    <link rel="alternate" type="model/gltf-binary" href="assets/trees/realistic/tree_eztree1_medium002.glb" data-sky-asset="assets/trees/realistic/tree_eztree1_medium002.glb" />
+    <link rel="alternate" type="text/javascript" href="assets/models-data.js" data-sky-models-data />
     <style>
       html, body { margin: 0; height: 100%; background: #050505; }
       #sky-boot {
@@ -236,7 +243,7 @@
             el = document.querySelector('link[data-sky-asset="' + path + '"]');
             if (el) {
               attr = el.getAttribute('href');
-              if (attr) add('preload-attr', attr);
+              if (isHttp(attr)) add('preload-attr', attr);
             }
           } catch (e) {}
           // 2. Directory of app.js / app.css, if their attributes were
@@ -275,7 +282,7 @@
               add('css-prop-dir', sibling(sheets2[i].href, 'assets/app.css', path));
             }
             el = document.querySelector('link[data-sky-asset="' + path + '"]');
-            if (el && el.href) add('preload-prop', el.href);
+            if (el && isHttp(el.href)) add('preload-prop', el.href);
           } catch (e) {}
           // 5. Document base / location (normal hosting).
           try {
@@ -807,6 +814,8 @@
           waterRefr: false, // refraction pass only, surface stays
           shadow: false,
           trees: false,
+          realisticTrees: false, // Jungle Jim lineup off (Trees scene)
+          blades3d: false, // 3D blades off = ALL grass off (Meadow + Grass & Soil)
           grass: false,
           tonemap: false,
           ui: false, // editor DOM overlays + gizmo cube
@@ -933,10 +942,12 @@
             }
           }
           if (d.terrain) d.terrain.visible = !flags.terrain;
-          // Grass stays hidden in software-GL mode (12% density shards
-          // would misrepresent the scene); the toggle only applies on
-          // real GPUs where grass is normally visible.
-          if (d.grassGroup) d.grassGroup.visible = !flags.grass && !d.software;
+          // Grass renders in software-GL mode too, at reduced blade
+          // count (see the blade tick): hiding it left only the flat
+          // baked lawn texture, which reads as cut grass with the
+          // 3D strips missing -- and a false-positive software
+          // classification on a real GPU did the same there.
+          if (d.grassGroup) d.grassGroup.visible = !flags.grass;
           if (d.water && d.water.waterGroup) {
             d.water.waterGroup.visible = !flags.water;
           }
@@ -1153,8 +1164,19 @@
             'scene: ' + (sceneInfo ? sceneInfo.label + ' — ' + sceneInfo.systems : 'Meadow') +
             '  (Scene button or T to switch; V cycles test views;\n' +
             '   bench measures this scene — use Bench @ locked Q0 per scene)\n' +
+            (window.__SKY_REALISTIC_TREES__
+              ? 'realistic trees: ' + window.__SKY_REALISTIC_TREES__.loaded + '/' +
+                window.__SKY_REALISTIC_TREES__.total + ' loaded' +
+                (window.__SKY_REALISTIC_TREES__.failed
+                  ? ' (' + window.__SKY_REALISTIC_TREES__.failed + ' failed)' : '') +
+                ', ~' + Math.round(window.__SKY_REALISTIC_TREES__.tris / 1000) +
+                'k tris, Trees & Leaves only, lazy-loaded, leaves ' +
+                (window.__SKY_REALISTIC_TREES__.leafGrade || 'as authored') +
+                ', ' + (window.__SKY_REALISTIC_TREES__.shading || '') + '\n' +
+                '  "Realistic Trees Collection" (https://skfb.ly/pDzJR) by Jungle Jim, CC BY 4.0\n'
+              : '') +
             sharpnessLine() +
-            'canopy: palette-reconstructed albedo (texture = detail only), no specular/env/hemisphere grey wash;\n' +
+            'canopy: Day-1 lighting + aerial pass -- palette albedo warmed/brighter ~+20% to grass-tip tone, per-cluster lime/olive variation, hemisphere sky-fill/grass-bounce shadow lift, boosted edge SSS rim + rim-cluster sky-bleed breakup, aerial perspective 24-85m up to 18% toward horizon blue-white (canopy/bark/fern/bush/impostor), trunk root flare + bottom-foot AO + tall trunk grass clumps, faint haze treeline/hill horizon backdrop (visual only, no map expand); no specular/env grey wash;\n' +
             '  far canopy (in-map trees across the 124m map): cluster detail (mip bias +0.38/+0.55,\n' +
             '  mass blend <=66% from 26-80m, world-space leaf-clump noise + texture clusters);\n' +
             '  impostor from ~58m, LOD leaves shrink into it past ~70m;\n' +
@@ -1170,8 +1192,7 @@
             '   tier Q' + (st.qualityTier != null ? st.qualityTier : '—') +
             '   pixelRatio ' + fmt(st.pixelRatio, 2) + '\n' +
             'main pass: ' + (st.drawCalls != null ? st.drawCalls : '—') + ' calls, ' +
-            (window.__SKY_TUFTS__ && !window.__SKY_TUFTS__.error ? 'tufts ' + window.__SKY_TUFTS__.visibleChunks + ' chunks/' + Math.round(window.__SKY_TUFTS__.submittedTris / 1000) + 'k tris, ' : 'tufts MISSING' + (window.__SKY_TUFTS__ && window.__SKY_TUFTS__.error ? ' (' + window.__SKY_TUFTS__.error + ')' : '') + ', ') +
-            (window.__SKY_GRASS__ ? 'glb-grass ' + window.__SKY_GRASS__.visibleChunks + '/' + (window.__SKY_GRASS__.totalChunks || '?') + ' chunks/' + Math.round(window.__SKY_GRASS__.submittedTris / 1000) + 'k tris, ' : '') +
+            (window.__SKY_BLADES3D__ && window.__SKY_BLADES3D__.built ? '3d-blades ' + window.__SKY_BLADES3D__.visibleTiles + ' tiles/' + Math.round(window.__SKY_BLADES3D__.submittedBlades / 1000) + 'k blades/' + Math.round(window.__SKY_BLADES3D__.submittedTris / 1000) + 'k tris (ALL grass near/mid/far rings: dry tan/straw+yellow-tip mix, anti-crisp desat/detail/aniso8 no blur, near+trunk blades cast shadows, SSS + ambient/AO), ' : ((window.__SKY_ACTIVE_SCENE__ === 'grass' || window.__SKY_ACTIVE_SCENE__ === 'meadow') ? '3d-blades ' + (window.__SKY_BLADES3D__ && window.__SKY_BLADES3D__.error ? 'ERROR ' + window.__SKY_BLADES3D__.error : 'loading') + ', ' : '')) +
             (st.triangles != null ? (st.triangles / 1e6).toFixed(2) + 'M tris' : '—') + '\n' +
             'sky: ' + (window.__SKY_SKY_DIRECT__
               ? 'DIRECT full-res original' +
@@ -1290,7 +1311,7 @@
                 'models ' + (w.modelsSettled || 0) + '/' + (w.modelsStarted || 0) +
                   (w.modelsFailed ? ' (' + w.modelsFailed + ' failed)' : ''),
                 'instanced ' + (w.instanced || 0),
-                'tufts ' + (w.tufts ? 'yes' : 'no'),
+                '3d-blades ' + (w.blades ? 'yes' : 'no'),
                 'textures uploaded ' + (w.textures || 0),
                 'programs ' + (w.programs || 0),
                 'shadow ' + (w.shadow ? 'yes' : 'no'),
@@ -1314,7 +1335,8 @@
             ' 3 water all ' + mark('water') + '   9 water reflection ' + mark('waterRefl') +
             '   0 water refraction ' + mark('waterRefr') + '\n' +
             ' 4 shadows ' + mark('shadow') + '   5 trees/ferns ' + mark('trees') +
-            '   6 grass ' + mark('grass') + '   F grass+trees both ' +
+            '   R realistic-trees lineup ' + mark('realisticTrees') + '\n' +
+            '   6 grass ' + mark('grass') + '   G 3d-blades (Meadow+Grass) ' + mark('blades3d') + '   F grass+trees both ' +
             ((flags.grass && flags.trees) ? 'OFF' : 'on ') + '\n' +
             ' 7 tone mapping ' + mark('tonemap') + '   U editor UI ' + mark('ui') + '\n' +
             'cloud cover slider (bottom centre): 0% clear / 40% scattered default / 100% overcast;\n' +
@@ -1398,6 +1420,19 @@
           // (shadow row previously produced no result at all).
           { id: 'shadow', label: 'Shadow pass off', settleMs: 2500, stableMs: 8000, measureMs: 3000 },
           { id: 'trees', label: 'Trees/ferns off' },
+          // Jungle Jim lineup (Trees & Leaves only): baseline there
+          // includes all 7 at ~6.5m hero height; this phase prices
+          // them. In other scenes they never load/render, so it
+          // saves ~0 there by design.
+          { id: 'realisticTrees', label: 'Realistic Trees lineup off (7 Jungle Jim trees, Trees scene)' },
+          // 3D blades are ALL the grass now (GLB cards + tufts
+          // removed; near/mid/far blade rings to ~54m, baked
+          // ground horizon only): baseline in Meadow/Grass
+          // includes every blade; this phase prices all grass.
+          // Gate: Meadow baseline holds 60 FPS at locked Q0 with
+          // blades on; if it does not, this change reverts. In
+          // other scenes they never build/render (~0 saved there).
+          { id: 'blades3d', label: '3D blades off (ALL grass — near/mid/far blade rings, Meadow + Grass)' },
           { id: 'grass', label: 'Grass off' },
           { id: 'foliage', label: 'Grass + trees/ferns off' },
           { id: 'tonemap', label: 'Tone mapping/post off', settleMs: 2500, stableMs: 8000, measureMs: 3000 },
@@ -1699,6 +1734,10 @@
           lines.push('Sky Atmos Engine — FPS culprit test');
           lines.push('Scene: ' + (meta.scene || 'Meadow') +
             ' (baseline = this scene as-is; phases for systems outside it save ~0)');
+          if (meta.scene === 'Trees & Leaves') {
+            lines.push('Trees: "Realistic Trees Collection" (https://skfb.ly/pDzJR) by Jungle Jim, ' +
+              'licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).');
+          }
           lines.push('When: ' + meta.when);
           lines.push('GPU: ' + meta.gpu);
           lines.push(
@@ -1763,15 +1802,14 @@
             );
           }
           lines.push('');
-          var gs = window.__SKY_GRASS__ || {};
-          var ts = window.__SKY_TUFTS__ || {};
+          var bs = window.__SKY_BLADES3D__ || {};
           lines.push(
-            'Grass now: glb ' + (gs.visibleChunks != null ? gs.visibleChunks : '—') +
-            ' visible chunks / ' + Math.round((gs.submittedTris || 0) / 1000) +
-            'k submitted tris; tufts ' + (ts.visibleChunks != null ? ts.visibleChunks : '—') +
-            ' chunks / ' + Math.round((ts.submittedTris || 0) / 1000) +
-            'k tris. Checkpoint before grass cut: Q7, 37 FPS, grass ' +
-            '1.04M tris / 252 chunks, grass-off mean saving ~9-10ms, sky ~2ms.'
+            'Grass now: ALL messy 3D blades, material pass only (no new geometry/density): dead straw + yellow clustered in dry patches, broad SSS, ambient/AO variation, cheaper shader to recover 48->60 — ' +
+            (bs.visibleTiles != null ? bs.visibleTiles : '—') +
+            ' visible tiles / ' + Math.round((bs.submittedBlades || 0) / 1000) +
+            'k blades / ' + Math.round((bs.submittedTris || 0) / 1000) +
+            'k submitted tris, near/mid/far rings to ~54m, baked ground ' +
+            'horizon only. Gate: baseline @ locked Q0 holds 60 FPS.'
           );
           // Sky split: part costs measured at locked tier/camera with
           // each part compiled out of the direct full-res sky; GPU
@@ -2419,6 +2457,10 @@
           F: 'foliage',
           y: 'skyDirect',
           Y: 'skyDirect',
+          r: 'realisticTrees',
+          R: 'realisticTrees',
+          g: 'blades3d',
+          G: 'blades3d',
         };
         window.addEventListener('keydown', function (event) {
           var target = event.target;
@@ -2472,29 +2514,12 @@
       })();
     </script>
     <script>
-      // Mid/far meadow tufts: cheap instanced cross-quads (6 tris each)
-      // replacing the old mid/far/horizon GLB grass layers, which cost
-      // hundreds of triangles per clump for detail the eye cannot resolve
-      // past ~12m and forced the governor to cut coverage (the flat,
-      // grass-missing mid-ground). Near GLB grass carries the close
-      // view; tufts fade in under it (~4.8-11m, full before the GLB
-      // layers end), grow wider
-      // with distance so coverage
-      // stays continuous, and shrink/blend into the ground shader by
-      // ~78m, where the ground shader takes over to the map edge. Unlit single-fetch shading, alpha discard early, wind in
-      // the vertex shader. Added into the grass group so the diag grass
-      // toggle, benchmark, and water passes treat it as grass.
+      // Shared grass clump-noise texture. The cross-quad tuft layer
+      // that used to live here is REMOVED: all grass is now the
+      // textured 3D blade rings (last script), near to far. This
+      // script only publishes the noise texture the blades sample
+      // for clump height/tint/lean/wind variation.
       (function () {
-        // Fixed chunks covering exactly the authored 124x124m
-        // terrain (5x5 x 24.8m): no wrap, no tufts beyond the edge.
-        var CHUNK = 24.8, N = 5,
-            SPAN = CHUNK * N, CELLS = 24;
-        var TIER_KEEP = [1, 1, 1, 0.98, 0.96, 0.94, 0.92, 0.9];
-        var built = false;
-        var chunks = [];
-        var material = null;
-        var capPerChunk = CELLS * CELLS;
-
         function rng(seed) {
           var t = seed >>> 0;
           return function () {
@@ -2505,328 +2530,82 @@
           };
         }
 
-        function makeTexture(CanvasTexture, colorSpace) {
-          var S = 256;
+        // Shared tileable multi-scale noise texture for grass
+        // per-instance variation (the 3D blade rings sample the
+        // same texture once per
+        // vertex at the instance root). Channels pack different
+        // spatial frequencies so one fetch gives the whole clump
+        // field: R = broad lush/sparse patches, G = mid clumps,
+        // B = fine jitter. Sampled at rootXZ * 0.041 the texture
+        // tiles every ~24m with R patches ~6m across — clumping
+        // the eye reads as patches, not per-blade static. 128px,
+        // no mipmaps, linear: stays in texture cache.
+        window.__skyGrassNoiseTex = function (sampleTex) {
+          if (window.__SKY_GRASS_NOISE_TEX__) {
+            return window.__SKY_GRASS_NOISE_TEX__;
+          }
+          if (!sampleTex || !sampleTex.constructor) return sampleTex;
+          var S = 128;
           var canvas = document.createElement('canvas');
           canvas.width = S; canvas.height = S;
           var ctx = canvas.getContext('2d');
-          var rand = rng(77123);
-          ctx.clearRect(0, 0, S, S);
-          for (var i = 0; i < 150; i++) {
-            // Concentrate bases toward the centre for a tuft silhouette.
-            var bx = S / 2 + (rand() + rand() + rand() - 1.5) * S * 0.42;
-            var lean = (rand() - 0.5) * 74 + (bx - S / 2) * 0.55;
-            var h = 118 + rand() * 132;
-            var w = 4.5 + rand() * 5.5;
-            var tipX = bx + lean, tipY = S - h;
-            var hue = rand();
-            var grad = ctx.createLinearGradient(0, S, 0, tipY);
-            if (hue < 0.16) {
-              grad.addColorStop(0, '#27400f');
-              grad.addColorStop(0.55, '#4a6620');
-              grad.addColorStop(1, '#7d9440');
-            } else if (hue < 0.72) {
-              grad.addColorStop(0, '#17300e');
-              grad.addColorStop(0.55, '#2f521a');
-              grad.addColorStop(1, '#5c8434');
-            } else {
-              grad.addColorStop(0, '#1d3d10');
-              grad.addColorStop(0.55, '#3a6124');
-              grad.addColorStop(1, '#6f9a42');
-            }
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.moveTo(bx - w / 2, S);
-            ctx.quadraticCurveTo(bx - w * 0.18 + lean * 0.35, S - h * 0.55, tipX, tipY);
-            ctx.quadraticCurveTo(bx + w * 0.18 + lean * 0.35, S - h * 0.55, bx + w / 2, S);
-            ctx.closePath();
-            ctx.fill();
-            if (rand() < 0.07) {
-              // Occasional pale seed head.
-              ctx.fillStyle = 'rgba(196,178,110,0.9)';
-              ctx.beginPath();
-              ctx.ellipse(tipX, tipY + 4, 2.6, 7, lean * 0.01, 0, Math.PI * 2);
-              ctx.fill();
+          var img = ctx.createImageData(S, S);
+          function field(cells, seed) {
+            var rand = rng(seed);
+            var grid = [];
+            for (var i = 0; i < cells * cells; i++) grid.push(rand());
+            return function (x, y) {
+              var gx = (x - Math.floor(x)) * cells;
+              var gy = (y - Math.floor(y)) * cells;
+              var ix = Math.floor(gx), iy = Math.floor(gy);
+              var fx = gx - ix, fy = gy - iy;
+              fx = fx * fx * (3 - 2 * fx);
+              fy = fy * fy * (3 - 2 * fy);
+              var x0 = ix % cells, x1 = (ix + 1) % cells;
+              var y0 = iy % cells, y1 = (iy + 1) % cells;
+              var a = grid[y0 * cells + x0], b = grid[y0 * cells + x1];
+              var c = grid[y1 * cells + x0], d = grid[y1 * cells + x1];
+              return a + (b - a) * fx + (c - a) * fy +
+                (a - b - c + d) * fx * fy;
+            };
+          }
+          var r4 = field(4, 4101), r8 = field(8, 8207), r16 = field(16, 16381);
+          var g8 = field(8, 9137), g16 = field(16, 17411), g32 = field(32, 32771);
+          var b16 = field(16, 18923), b32 = field(32, 34847);
+          function stretch(v) {
+            v = (v - 0.5) * 2.0 + 0.5;
+            return Math.max(0, Math.min(1, v)) * 255;
+          }
+          for (var y = 0; y < S; y++) {
+            for (var x = 0; x < S; x++) {
+              var u = x / S, v = y / S, o = (y * S + x) * 4;
+              img.data[o] = stretch(0.55 * r4(u, v) +
+                0.30 * r8(u + 0.37, v + 0.61) + 0.15 * r16(u + 0.73, v + 0.19));
+              img.data[o + 1] = stretch(0.50 * g8(u + 0.53, v + 0.29) +
+                0.35 * g16(u + 0.11, v + 0.83) + 0.15 * g32(u + 0.67, v + 0.43));
+              img.data[o + 2] = stretch(0.60 * b16(u + 0.31, v + 0.57) +
+                0.40 * b32(u + 0.89, v + 0.07));
+              img.data[o + 3] = 255;
             }
           }
-          var tex = new CanvasTexture(canvas);
-          tex.colorSpace = colorSpace;
-          tex.anisotropy = 8;
+          ctx.putImageData(img, 0, 0);
+          var tex = new sampleTex.constructor(canvas);
+          tex.wrapS = 1000; // RepeatWrapping
+          tex.wrapT = 1000;
+          tex.magFilter = 1006; // LinearFilter
+          tex.minFilter = 1006;
+          tex.generateMipmaps = false;
           tex.needsUpdate = true;
+          window.__SKY_GRASS_NOISE_TEX__ = tex;
           return tex;
-        }
+        };
 
-        function build() {
-          var env = window.__SKY_ENV__;
-          var scene = window.__SKY_SCENE__;
-          if (!env || !env.__diag || !scene) return false;
-          var diag = env.__diag;
-          if (diag.software) return true; // grass hidden in software GL
-          if (!diag.grassGroup || !diag.terrainLookup || !diag.sky || !diag.terrain) return false;
-          var sample = null;
-          var texMap = null;
-          scene.traverse(function (o) {
-            if (!sample && o.isInstancedMesh) sample = o;
-            // The baked Lambert terrain material has no .map, so the
-            // texture class must come from any mapped material in the
-            // scene (grass/tree GLB maps). Reading
-            // diag.terrain.material.map.constructor here threw, the
-            // poll catch killed retries, and the whole mid/far tuft
-            // layer silently never built (flat far meadow).
-            if (!texMap && o.material && o.material.map &&
-                o.material.map.isTexture && !o.material.map.isDataTexture) {
-              texMap = o.material.map;
-            }
-          });
-          if (!sample || !texMap) return false;
-
-          var InstancedMesh = sample.constructor;
-          var BufferGeometry = sample.geometry.constructor;
-          var BufferAttribute = sample.geometry.getAttribute('position').constructor;
-          var ShaderMaterial = diag.sky.material.constructor;
-          var CanvasTexture = texMap.constructor;
-          var texColorSpace = texMap.colorSpace;
-          var Color = diag.terrain.material.color.constructor;
-          var Sphere = sample.boundingSphere
-            ? sample.boundingSphere.constructor
-            : null;
-          var Vector3 = diag.sun.position.constructor;
-
-          // 3 crossed quads, unit width/height, base at y=0.
-          var pos = [], uv = [], norm = [], idx = [], quad = [];
-          [0, Math.PI / 3, (2 * Math.PI) / 3].forEach(function (a, q) {
-            var dx = Math.cos(a) * 0.5, dz = Math.sin(a) * 0.5;
-            pos.push(-dx, 0, -dz, dx, 0, dz, dx, 1, dz, -dx, 1, -dz);
-            uv.push(0, 0, 1, 0, 1, 1, 0, 1);
-            for (var k = 0; k < 4; k++) { norm.push(0, 1, 0); quad.push(q); }
-            var b = q * 4;
-            idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-          });
-          var geo = new BufferGeometry();
-          geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-          geo.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-          geo.setAttribute('normal', new BufferAttribute(new Float32Array(norm), 3));
-          geo.setAttribute('aQuad', new BufferAttribute(new Float32Array(quad), 1));
-          geo.setIndex(idx);
-
-          material = new ShaderMaterial({
-            uniforms: {
-              uTime: { value: 0 },
-              uMap: { value: makeTexture(CanvasTexture, texColorSpace) },
-              uTerrainMap: { value: diag.terrainLookup },
-              uSunDir: { value: new Vector3(0.48, 0.36, -0.8).normalize() },
-              fogColor: { value: new Color(0x9cb7c2) },
-              fogDensity: { value: 0.0034 },
-            },
-            fog: true,
-            side: 2, // DoubleSide
-            transparent: false,
-            depthWrite: true,
-            vertexShader: [
-              'uniform float uTime;',
-              'uniform sampler2D uTerrainMap;',
-              'varying vec2 vUv;',
-              'varying vec3 vTint;',
-              'varying float vDist;',
-              'varying float vHash;',
-              'varying vec3 vWorldPos;',
-              'attribute float aQuad;',
-              '#include <fog_pars_vertex>',
-              'float tuftHash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
-              'void main(){',
-              '  vUv = uv;',
-              '  vec3 root = (modelMatrix * instanceMatrix[3]).xyz;',
-              '  float dist = length(cameraPosition.xz - root.xz);',
-              '  vDist = dist;',
-              '  float h = tuftHash(floor(root.xz * 3.7));',
-              '  vHash = h;',
-              '  float fadeIn = smoothstep(4.8 + h * 2.0, 8.5 + h * 2.5, dist);',
-              '  float fadeOut = 1.0 - smoothstep(52.0 + h * 8.0, 78.0, dist);',
-              '  vec2 tUv = clamp(root.xz * 0.00806452 + 0.5, 0.001, 0.999);', // lookup spans the 124m map
-              '  vec3 tInfo = texture2D(uTerrainMap, tUv).rgb;',
-              '  float water = smoothstep(-0.04, 0.08, tInfo.g);',
-              '  float shrink = mix(0.25, 1.0, fadeOut) * fadeIn * water;',
-              '  float grow = 1.0 + smoothstep(18.0, 72.0, dist) * 0.80;',
-              '  vec3 local = position;',
-              '  local.xz *= grow * mix(0.4, 1.0, shrink);',
-              '  local.y *= shrink;',
-              '  vec4 wp = modelMatrix * instanceMatrix * vec4(local, 1.0);',
-              '  wp.y += tInfo.r - 0.03 + smoothstep(10.0, 58.0, dist) * 0.05;',
-              '  float sway = sin(uTime * 1.7 + root.x * 0.42 + root.z * 0.31) * 0.045 * uv.y * uv.y * (1.0 - smoothstep(30.0, 70.0, dist));',
-              '  wp.x += sway; wp.z += sway * 0.55;',
-              '  vWorldPos = wp.xyz;',
-              '#ifdef USE_INSTANCING_COLOR',
-              '  vTint = instanceColor;',
-              '#else',
-              '  vTint = vec3(1.0);',
-              '#endif',
-              '  vec4 mvPosition = viewMatrix * wp;',
-              '  bool cull = dist > 82.0 || dist < 4.2 || shrink < 0.02 || (aQuad > 1.5 && dist > 32.0) || (aQuad > 0.5 && dist > 52.0) || mvPosition.z > 3.0;',
-              '  gl_Position = cull ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mvPosition;',
-              '  #include <fog_vertex>',
-              '}',
-            ].join('\n'),
-            fragmentShader: [
-              'uniform sampler2D uMap;',
-              'uniform vec3 uSunDir;',
-              'varying vec2 vUv;',
-              'varying vec3 vTint;',
-              'varying float vDist;',
-              'varying float vHash;',
-              'varying vec3 vWorldPos;',
-              '#include <fog_pars_fragment>',
-              'void main(){',
-              '  vec4 tex = texture2D(uMap, vUv, -0.35);',
-              '  float alpha = pow(tex.a, 0.55);',
-              '  if (alpha < mix(0.22, 0.36, smoothstep(25.0, 70.0, vDist))) discard;',
-              // Sun+hemisphere+env equivalent for a self-shaded grass card,
-              // matched to near GLB grass (was unlit 1.5x = blown-out lime).
-              '  vec3 col = tex.rgb * vTint * 0.52;',
-              '  col *= 0.72 + 0.40 * vHash;',
-              '  col *= mix(0.42, 1.05, pow(vUv.y, 0.8));',
-              '  float far = smoothstep(30.0, 90.0, vDist);',
-              '  col = mix(col, col * vec3(0.78, 0.90, 0.66), far * 0.65);',
-              '  vec3 viewDir = normalize(cameraPosition - vWorldPos);',
-              '  float back = pow(clamp(dot(viewDir, -uSunDir), 0.0, 1.0), 2.6);',
-              '  col += vec3(0.05, 0.07, 0.015) * back * vUv.y;',
-              '  gl_FragColor = vec4(col, 1.0);',
-              '  #include <tonemapping_fragment>',
-              '  #include <colorspace_fragment>',
-              '  #include <fog_fragment>',
-              '}',
-            ].join('\n'),
-          });
-
-          var rand = rng(20261215);
-          var col = new Color();
-          for (var cx = 0; cx < N; cx++) {
-            for (var cz = 0; cz < N; cz++) {
-              var mesh = new InstancedMesh(geo, material, capPerChunk);
-              mesh.name = 'GrassTuftMid_' + cx + '_' + cz;
-              mesh.matrixAutoUpdate = false;
-              mesh.castShadow = false;
-              mesh.receiveShadow = false;
-              mesh.renderOrder = 11;
-              mesh.userData.nonPickable = true;
-              if (Sphere) {
-                mesh.boundingSphere = new Sphere(
-                  new Vector3(CHUNK / 2, 0.4, CHUNK / 2), CHUNK * 0.72 + 2);
-              }
-              // Shuffled cell order so governor count cuts thin evenly.
-              var order = [];
-              for (var i = 0; i < capPerChunk; i++) order.push(i);
-              for (var s = capPerChunk - 1; s > 0; s--) {
-                var j = Math.floor(rand() * (s + 1));
-                var tmp = order[s]; order[s] = order[j]; order[j] = tmp;
-              }
-              var arr = mesh.instanceMatrix.array;
-              var cell = CHUNK / CELLS;
-              for (var n = 0; n < capPerChunk; n++) {
-                var cellIdx = order[n];
-                var gx = cellIdx % CELLS, gz = Math.floor(cellIdx / CELLS);
-                var x = (gx + 0.5) * cell + (rand() - 0.5) * cell * 0.85;
-                var z = (gz + 0.5) * cell + (rand() - 0.5) * cell * 0.85;
-                var rot = rand() * Math.PI;
-                var w = 2.3 + rand() * 1.0;
-                var hgt = 0.58 + rand() * 0.28;
-                var c = Math.cos(rot), sn = Math.sin(rot);
-                var o = n * 16;
-                arr[o] = c * w; arr[o + 1] = 0; arr[o + 2] = -sn * w; arr[o + 3] = 0;
-                arr[o + 4] = 0; arr[o + 5] = hgt; arr[o + 6] = 0; arr[o + 7] = 0;
-                arr[o + 8] = sn * w; arr[o + 9] = 0; arr[o + 10] = c * w; arr[o + 11] = 0;
-                arr[o + 12] = x; arr[o + 13] = 0; arr[o + 14] = z; arr[o + 15] = 1;
-                col.setRGB(0.72 + rand() * 0.26, 0.84 + rand() * 0.16, 0.60 + rand() * 0.22);
-                mesh.setColorAt(n, col);
-              }
-              mesh.instanceMatrix.needsUpdate = true;
-              if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-              diag.grassGroup.add(mesh);
-              chunks.push({ mesh: mesh, cx: cx, cz: cz });
-            }
-          }
-          window.__SKY_TUFTS__ = {
-            chunks: chunks.length,
-            instancesPerChunk: capPerChunk,
-            visibleChunks: 0,
-            submittedTris: 0,
-          };
-          return true;
-        }
-
-        var lastTier = -1;
-        function tick() {
-          requestAnimationFrame(tick);
-          if (!built) return;
-          // Test-scene isolation: tufts belong to Grass & Soil / Meadow;
-          // in other scenes the grass group is hidden and this per-frame
-          // chunk culling is skipped entirely (shader distance-culls any
-          // stale chunk for the one frame after switching back).
-          var sys = window.__SKY_SCENE_SYSTEMS__;
-          if (sys && !sys.grass) return;
-          var cam = window.__SKY_CAMERA__;
-          if (!cam || !material) return;
-          material.uniforms.uTime.value = performance.now() / 1000;
-          var st = window.__SKY_STATS__ || {};
-          var tier = typeof st.qualityTier === 'number' ? st.qualityTier : 0;
-          var keep = TIER_KEEP[Math.max(0, Math.min(7, tier))];
-          var vis = 0;
-          var submitted = 0;
-          for (var i = 0; i < chunks.length; i++) {
-            var ch = chunks[i];
-            // Chunks are fixed on the authored terrain; they never
-            // move or wrap. Only visibility/count change per frame.
-            var tx = ch.cx * CHUNK - SPAN / 2;
-            var tz = ch.cz * CHUNK - SPAN / 2;
-            if (ch.mesh.position.x !== tx || ch.mesh.position.z !== tz) {
-              ch.mesh.position.set(tx, 0, tz);
-              ch.mesh.updateMatrix();
-            }
-            var ex = Math.max(tx - cam.position.x, 0, cam.position.x - (tx + CHUNK));
-            var ez = Math.max(tz - cam.position.z, 0, cam.position.z - (tz + CHUNK));
-            var nd = Math.hypot(ex, ez);
-            ch.mesh.visible = nd <= 80;
-            // Close chunks never thin at any tier; density cuts apply
-            // only past 32m where individual tufts stop resolving.
-            ch.mesh.count = Math.max(1, Math.round(capPerChunk * (nd <= 32 ? 1 : keep)));
-            if (ch.mesh.visible) {
-              vis++;
-              submitted += ch.mesh.count * 6; // actual submitted tris
-            }
-          }
-          lastTier = tier;
-          if (window.__SKY_TUFTS__) {
-            window.__SKY_TUFTS__.visibleChunks = vis;
-            window.__SKY_TUFTS__.submittedTris = submitted;
-          }
-        }
-
-        var tries = 0;
-        var warned = false;
-        var poll = setInterval(function () {
-          tries++;
-          try {
-            if (build()) {
-              built = true;
-              clearInterval(poll);
-              if (window.console && console.info) {
-                console.info('[SkyAtmos] mid/far tufts built: ' +
-                  chunks.length + ' chunks x ' + capPerChunk +
-                  ' cross-quad tufts (continuous to horizon)');
-              }
-              requestAnimationFrame(tick);
-            }
-          } catch (e) {
-            // Keep retrying: one transient failure (asset/material
-            // not ready) must not permanently delete the far grass.
-            window.__SKY_TUFTS__ = { error: String(e && e.message || e),
-              visibleChunks: 0, submittedTris: 0 };
-            if (!warned && window.console && console.warn) {
-              warned = true;
-              console.warn('[SkyAtmos] mid/far tufts build retrying:', e);
-            }
-          }
-          if (tries > 240) clearInterval(poll); // ~60s
-        }, 250);
+        // Tombstone so any stale diag/warmup reference reads zeros
+        // instead of "tufts MISSING"; there are no tufts anymore.
+        window.__SKY_TUFTS__ = {
+          removed: 'replaced by 3D blade rings (all grass)',
+          visibleChunks: 0, submittedTris: 0,
+        };
       })();
     </script>
     <script>
@@ -2976,7 +2755,9 @@
       // isolated test sites that render/update only their own system
       // over the shared sky/cloud cache, sun, editor UI, governor,
       // manual AUTO+Q0-Q7 and diag/benchmark:
-      //   Grass & Soil      terrain + near GLB grass + mid/far tufts
+      //   Grass & Soil      terrain + textured 3D blades (ALL
+      //                     grass, near/mid/far rings; same system
+      //                     runs in Meadow)
       //   Trees & Leaves    terrain + flora (trunks, canopy, ferns, rocks)
       //   Water & Reflections terrain + ponds/river + reflection passes
       //   Sky & Clouds      sky/cloud cache + live sun only
@@ -2986,8 +2767,8 @@
       // visibility; env.update in app.js reads __SKY_SCENE_SYSTEMS__ and
       // skips flora sector updates, water reflection/refraction passes,
       // water uniforms, grass chunk culling and shadow-map refreshes for
-      // systems outside the active scene; the tuft tick above skips its
-      // chunk culling the same way. Editor objects (World children other
+      // systems outside the active scene; the blade tick likewise
+      // skips ring recycling outside Meadow/Grass. Editor objects (World children other
       // than the terrain) live in Meadow only. Each scene has its own
       // camera spawn; switching away and back restores the view you
       // left in that scene. T cycles scenes. Switching is blocked
@@ -3054,21 +2835,21 @@
         var SCENES = [
           {
             id: 'meadow', label: 'Meadow',
-            blurb: 'Full map — the healthy baseline',
+            blurb: 'Full map — 3D blade grass near to far, trees + water',
             systems: { terrain: 1, grass: 1, flora: 1, water: 1, world: 1 },
             spawn: { x: 0, y: 2, z: 5, yaw: 0, pitch: 0 },
           },
           {
             id: 'grass', label: 'Grass & Soil',
-            blurb: 'Near grass + tufts over soil, no trees or water',
+            blurb: 'All grass is textured 3D blades over soil, no trees or water',
             systems: { terrain: 1, grass: 1, flora: 0, water: 0, world: 0 },
             spawn: { x: 0, y: 1.3, z: 4.8, yaw: -0.12, pitch: -0.20 },
           },
           {
             id: 'trees', label: 'Trees & Leaves',
-            blurb: 'Canopy, trunks and ferns, no grass or water',
+            blurb: 'Realistic Trees lineup + canopy/ferns, no grass or water',
             systems: { terrain: 1, grass: 0, flora: 1, water: 0, world: 0 },
-            spawn: { x: 1.5, y: 2.7, z: 7.5, yaw: 0.38, pitch: 0.03 },
+            spawn: { x: 0, y: 3.4, z: 13, yaw: 0, pitch: -0.03 },
           },
           {
             id: 'water', label: 'Water & Reflections',
@@ -3129,7 +2910,7 @@
           findGroups(scene);
           if (d.terrain) d.terrain.visible = !!sys.terrain && !flags.terrain;
           if (d.grassGroup) {
-            d.grassGroup.visible = !!sys.grass && !flags.grass && !d.software;
+            d.grassGroup.visible = !!sys.grass && !flags.grass;
           }
           if (d.water && d.water.waterGroup) {
             d.water.waterGroup.visible = !!sys.water && !flags.water;
@@ -3289,9 +3070,15 @@
       //   Grass & Soil   four raised soil beds (dry pale / rich loam /
       //                  wet dark / sandy pebble) in the near grass;
       //                  Close, Soil beds, Wide horizon, Backlit views
-      //   Trees & Leaves A-D canopy lineup reusing a real hero-tree
-      //                  foliage mesh (A dimmer, B shipped palette
-      //                  canopy, C deeper, D brighter); Lineup,
+      //   Trees & Leaves "Realistic Trees Collection" by Jungle Jim
+      //                  (CC BY 4.0, https://skfb.ly/pDzJR): 7 GLBs
+      //                  at ~6.5m hero height in two staggered rows
+      //                  behind the A-D canopy lineup (real hero-tree
+      //                  foliage mesh: A dimmer, B shipped palette,
+      //                  C deeper, D brighter), credit sign + name
+      //                  plaques in scene, lazy-loaded on first
+      //                  entering the scene so Meadow never pays
+      //                  for them; Realistic lineup/close, Lineup,
       //                  Canopy backlit, Understory, Wide views
       //   Water          checker + colour-bar board on the far pond
       //                  bank (judge its reflection) and floating
@@ -3375,18 +3162,58 @@
             Math.max(0, Math.min(100, Math.round(pct)));
           window.__SKY_CLOUD_COVER__ = window.__SKY_CLOUD_COVER_PCT__ >= 100;
         })();
+        // "Realistic Trees Collection" (https://skfb.ly/pDzJR) by
+        // Jungle Jim is licensed under Creative Commons Attribution
+        // (http://creativecommons.org/licenses/by/4.0/). Converted
+        // USDZ -> GLB; native heights 0.57-2.91m, scaled to ~6.5m
+        // hero height (bush stays bush-sized at 2.6m). Two
+        // staggered rows behind the A-D lineup; tris from the GLBs.
+        var REALISTIC_TREES = [
+          { file: 'tree_eztree0_large', label: 'EZTree0 Large', tris: 15352,
+            x: -10.5, z: -17, height: 6.5, rotY: 0.4 },
+          { file: 'tree_eztree1_large001', label: 'EZTree1 Large001', tris: 41888,
+            x: -3.5, z: -17, height: 6.5, rotY: 2.1 },
+          { file: 'tree_eztree1_large009', label: 'EZTree1 Large009', tris: 22566,
+            x: 3.5, z: -17, height: 6.5, rotY: 4.0 },
+          { file: 'tree_eztree0_medium010', label: 'EZTree0 Medium010', tris: 13806,
+            x: 10.5, z: -17, height: 6.5, rotY: 1.2 },
+          { file: 'tree_eztree1_medium002', label: 'EZTree1 Medium002', tris: 11072,
+            x: -7, z: -9.5, height: 6.5, rotY: 5.1 },
+          { file: 'tree_eztree1_bush006', label: 'EZTree1 Bush006', tris: 15972,
+            x: 0, z: -9.5, height: 2.6, rotY: 0.9 },
+          { file: 'tree_eztree0_medium011', label: 'EZTree0 Medium011', tris: 6806,
+            x: 7, z: -9.5, height: 6.5, rotY: 3.3 },
+        ];
+        var realisticState = {
+          total: REALISTIC_TREES.length, loaded: 0, failed: 0,
+          tris: REALISTIC_TREES.reduce(function (a, t) { return a + t.tris; }, 0),
+          started: false, done: false,
+          // Darker rich-green leaf grade matched to the locked
+          // Meadow canopy palette (see loadRealisticTrees).
+          leafGrade: 'warmer/brighter +20% to grass-tip tone, per-cluster lime/olive variation, aerial perspective (Day-1 + aerial pass)',
+          shading: 'lifted sky/grass-bounce canopy shadows + boosted edge SSS rim + rim sky-bleed breakup + aerial perspective 24-85m/18% + trunk-base AO, derived PBR normal/roughness/AO + contact AO, soft sun shadows (Trees scene only)',
+        };
+        window.__SKY_REALISTIC_TREES__ = realisticState;
         var PRESETS = {
           grass: [
             { name: 'Close', view: lookView(0, 0.75, 4.6, 0, 0.1, -3),
-              caption: 'Close: near blades, alpha-card edges and soil contrast at eye level. Shimmer or pale wash here is the failure.' },
+              caption: 'Close: messy 3D blades, material pass — dead straw and yellowed blades visibly clustered in dry patches (not confetti, not absent), dirt at bases, ambient/AO and SSS differing blade to blade, no two catching light alike. Uniform pristine green, plastic sheen, straw confetti or pale wash here is the failure.' },
+            { name: '3D blades', view: lookView(0, 0.55, 3.4, 0, 0.05, -2),
+              caption: 'ALL grass is messy 3D blades: length 0.4-1.5x, width thin-to-broad, half bent, some snapped with pale broken tips, dead straw/yellow visibly clustered in dry patches, dirt bases, per-blade ambient/AO/SSS so surfaces react differently — same geometry/density as before, near/mid/far to ~54m, baked ground only at the horizon. Strafe slowly: blades must parallax and shade as real geometry. Too-perfect/plastic, uniform green, dead/yellow missing or confetti, bare mid-ground, holes or a visible ring = fail. Diag G A/Bs all grass off; Bench @ Q0 must recover to 60 in Meadow and here (was 48).' },
             { name: 'Soil beds', view: lookView(0, 5.6, 11, 0, 0, 0.4),
               caption: 'Soil beds: dry pale / rich loam / wet dark / sandy pebble under the same grass. Judge soil colour and grain, not the bed frames.' },
             { name: 'Wide horizon', view: { x: 0, y: 2.6, z: 10, yaw: -0.12, pitch: -0.06 },
-              caption: 'Wide horizon: near GLB grass -> tufts -> ground shader must read continuous to the map edge, dissolving into edge haze + fog + sky — no density cliff, bare band, or hard floating-island rim.' },
+              caption: 'Wide horizon: 3D blades near -> mid -> far (~54m) -> baked ground shader must read continuous to the map edge, dissolving into edge haze + fog + sky — no density cliff, bare band, flat far field, or hard floating-island rim.' },
             { name: 'Backlit', view: { x: 2.5, y: 0.9, z: 6, yaw: SUN_YAW, pitch: 0.02 },
-              caption: 'Backlit: sun through the sward. Judge translucency glow vs blown-out lime or black silhouettes.' },
+              caption: 'Backlit: sun through the sward. Thin healthy blades should glow rich green across a broad angle (SSS, not just dead-on into the sun), yellowed ones warmer, dead ones stay matte straw — judge translucency vs blown-out lime, uniform glow or black silhouettes.' },
           ],
           trees: [
+            { name: 'Realistic lineup', view: lookView(0, 3.4, 13, 0, 2.6, -13),
+              caption: 'Realistic lineup: 7 trees from "Realistic Trees Collection" by Jungle Jim (CC BY 4.0, skfb.ly/pDzJR) at ~6.5m hero height, bush 2.6m, ~127k tris total, Day-1 lighting: leaves warmed/brighter ~+20% toward the grass-tip tone, canopy shadows lifted with sky fill + grass bounce, edge SSS rim, trunk-base AO, high-detail PBR bark cracks/leaf veins (normal/roughness/AO, matte no plastic), contact AO + soft sun shadows. Squint: sunlit canopy should share the midground grass luminance/warmth; shaded interiors should read as leaf structure, not black blobs. Bench @ Q0 (lineup off phase) gates Meadow promotion.' },
+            { name: 'Realistic close', view: lookView(-0.6, 1.9, -7.5, -3.5, 3.6, -17),
+              caption: 'Realistic close: EZTree1 Large001 (41.9k tris, densest of the set) up close, warmer/brighter leaves. Leaf cards should read as formed foliage with readable shaded structure, not flat quads, pale/yellow wash or black clumps; trunk base should darken smoothly into the ground with no hard seam.' },
+            { name: 'Realistic backlit', view: lookView(-6.5, 2.0, -3.5, 3.5, 4.0, -17),
+              caption: 'Realistic backlit: looking into the sun through the lineup. Outer canopy clusters should catch a warm-green SSS rim against the bright sky and glow where light filters through — formed translucency, not pale/yellow wash, blown lime or flat dark silhouette edges; trunks stay woody and grounded.' },
             { name: 'Lineup', view: lookView(0, 2.1, 9.5, 0, 1.05, -2),
               caption: 'Lineup: same real canopy four ways — A dimmer previous-era brightness, B shipped palette canopy (Meadow default), C deeper, D brighter control. B should read clean saturated green, slightly darker/deeper than grass, dark interior, lime only on sunlit tips — no murky olive/grey.' },
             { name: 'Canopy backlit', view: lookView(10.5, 2.2, 3.5, 15.6, 4.6, -2.8),
@@ -3422,8 +3249,8 @@
           ],
         };
         var SCENE_CAPTION = {
-          grass: 'Grass & Soil — judge near detail, soil contrast and horizon continuity. V = views.',
-          trees: 'Trees & Leaves — judge leaf contrast (darker rich, not pale/black). V = views.',
+          grass: 'Grass & Soil — ALL grass is messy 3D blades, material pass only (no new geometry/density): dead straw + yellow clustered visible, broad SSS, ambient/AO variation, cheaper shader; near/mid/far to ~54m, baked ground horizon only; same system in Meadow. Judge decay/SSS/ambient vs plastic uniform green; Bench @ Q0 must recover 48->60 (3D blades off phase prices all grass). V = views.',
+          trees: 'Trees & Leaves — Realistic Trees Collection by Jungle Jim (CC BY 4.0), Day-1 lighting: warmer/brighter leaves matched to grass, lifted canopy shadows, edge SSS rim, trunk-base AO + PBR maps, contact AO, soft sun shadows, at ~6.5m behind the A-D canopy lineup. V = views (Realistic backlit judges the rim); Bench @ Q0 gates Meadow promotion.',
           water: 'Water & Reflections — judge reflection sharpness where the eye sees it. V = views.',
           sky: 'Sky & Clouds — judge sun occlusion, smooth cloud drift, no dotted/shaking clouds. Cloud cover slider: 0% clear, 40% scattered, 100% overcast. V = views.',
         };
@@ -3445,6 +3272,22 @@
         row.style.cssText =
           'display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:96vw';
         bar.appendChild(caption);
+        // CC BY attribution with live links, Trees & Leaves only
+        // (the in-scene credit sign carries the same text).
+        var credit = document.createElement('div');
+        credit.id = 'sky-realistic-credit';
+        credit.style.cssText =
+          'display:none;background:rgba(0,0,0,0.82);color:#bbf7d0;' +
+          'border:1px solid rgba(20,83,45,0.55);border-radius:6px;' +
+          'padding:4px 10px;font-size:10px;line-height:1.45;text-align:center;' +
+          'max-width:min(620px,94vw)';
+        credit.innerHTML =
+          '&ldquo;<a href="https://skfb.ly/pDzJR" target="_blank" rel="noopener" ' +
+          'style="color:#dcfce7">Realistic Trees Collection</a>&rdquo; by Jungle Jim ' +
+          'is licensed under <a href="http://creativecommons.org/licenses/by/4.0/" ' +
+          'target="_blank" rel="noopener" style="color:#dcfce7">' +
+          'Creative Commons Attribution (CC BY 4.0)</a>';
+        bar.appendChild(credit);
         bar.appendChild(row);
         document.body.appendChild(bar);
 
@@ -3494,6 +3337,7 @@
           });
         }
         function rebuildBar(sceneId) {
+          credit.style.display = sceneId === 'trees' ? 'block' : 'none';
           row.innerHTML = '';
           presetBtns = [];
           presetIdx = -1;
@@ -3524,6 +3368,12 @@
             });
           }
           makeBarBtn('Bench @ Q0', 'Run the diag culprit test for this scene at locked Q0 (~95s, Esc cancels)', function () {
+            if (sceneId === 'trees' && realisticState.started && !realisticState.done) {
+              caption.textContent = 'Realistic trees still loading (' +
+                realisticState.loaded + '/' + realisticState.total +
+                ') — wait for the lineup, then bench so the baseline includes all 7.';
+              return;
+            }
             if (window.__SKY_BENCH_Q0__) window.__SKY_BENCH_Q0__();
           }, true);
           refreshButtons();
@@ -3546,6 +3396,8 @@
         var propGroups = {}; // sceneId -> Group
         var propsBuilt = false;
         var lineupBuilt = false;
+        var realisticGroup = null; // Jungle Jim trees (child of trees props)
+        var realisticStarted = false;
 
         function halfToFloat(h) {
           var sign = (h & 0x8000) ? -1 : 1;
@@ -3748,6 +3600,118 @@
             stdMat({ map: signTex, roughness: 0.85 }),
             0, groundY(0, -0.4) + 0.24, -0.4, -0.35);
 
+          // Realistic Trees Collection (Jungle Jim, CC BY 4.0):
+          // credit sign in front of the lineup, a name plaque at
+          // each tree, and the group the GLBs stream into on first
+          // entering this scene (loadRealisticTrees below). Signs
+          // live in treesGroup so attribution shows even while the
+          // models load; the bench phase hides only the trees.
+          var creditTex = canvasTex(CanvasTexture, colorSpace, 2048, 256,
+            function (ctx, w, h) {
+              ctx.fillStyle = '#101410';
+              ctx.fillRect(0, 0, w, h);
+              ctx.strokeStyle = 'rgba(74,222,128,0.55)';
+              ctx.lineWidth = 6;
+              ctx.strokeRect(8, 8, w - 16, h - 16);
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#dcfce7';
+              ctx.font = '700 66px ui-monospace, Menlo, Consolas, monospace';
+              ctx.fillText('"Realistic Trees Collection" by Jungle Jim', w / 2, 84);
+              ctx.fillStyle = '#bbf7d0';
+              ctx.font = '600 50px ui-monospace, Menlo, Consolas, monospace';
+              ctx.fillText('https://skfb.ly/pDzJR \u00b7 CC BY 4.0', w / 2, 158);
+              ctx.fillStyle = '#6ee7a0';
+              ctx.font = '600 40px ui-monospace, Menlo, Consolas, monospace';
+              ctx.fillText('creativecommons.org/licenses/by/4.0 \u00b7 7 trees ~6.5m \u00b7 ~127k tris', w / 2, 222);
+            });
+          var creditZ = -4.9;
+          var creditGround = groundY(0, creditZ);
+          addProp(treesGroup, new Plane(10.5, 1.31),
+            stdMat({ map: creditTex, roughness: 0.85 }),
+            0, creditGround + 0.82, creditZ, -0.12);
+          var creditPostMat = stdMat({ color: 0x4a3a28, roughness: 0.95 });
+          addProp(treesGroup, new Box(0.1, 1.5, 0.1), creditPostMat,
+            -4.6, creditGround + 0.55, creditZ - 0.08);
+          addProp(treesGroup, new Box(0.1, 1.5, 0.1), creditPostMat,
+            4.6, creditGround + 0.55, creditZ - 0.08);
+          REALISTIC_TREES.forEach(function (spec) {
+            var plaqueTex = canvasTex(CanvasTexture, colorSpace, 1024, 128,
+              function (ctx, w, h) {
+                ctx.fillStyle = '#101410';
+                ctx.fillRect(0, 0, w, h);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#dcfce7';
+                ctx.font = '700 54px ui-monospace, Menlo, Consolas, monospace';
+                ctx.fillText(spec.label, w / 2, 58);
+                ctx.fillStyle = '#6ee7a0';
+                ctx.font = '600 42px ui-monospace, Menlo, Consolas, monospace';
+                ctx.fillText((spec.tris / 1000).toFixed(1) + 'k tris \u00b7 ' +
+                  spec.height.toFixed(1) + 'm', w / 2, 108);
+              });
+            var pz = spec.z + 3.4;
+            addProp(treesGroup, new Plane(3.1, 0.39),
+              stdMat({ map: plaqueTex, roughness: 0.85 }),
+              spec.x, groundY(spec.x, pz) + 0.30, pz, -0.55);
+          });
+          realisticGroup = new Group();
+          realisticGroup.name = 'RealisticTrees_JungleJim_CC-BY';
+          realisticGroup.matrixAutoUpdate = false;
+          treesGroup.add(realisticGroup);
+          // Contact ambient occlusion: a soft radial darkening baked
+          // into a terrain-conforming disc under each tree (elongated
+          // away from the sun, where the canopy shadow pool sits), so
+          // trunks ground into the grass instead of floating on it.
+          // Child of the lineup group: the Bench lineup-off phase
+          // prices it, Meadow never renders it. The directional sun
+          // shadow (soft radius, see applyPropVisibility) does the
+          // cast-shadow work; this is the ambient occlusion under the
+          // canopy that a shadow map alone cannot give.
+          var contactTex = canvasTex(CanvasTexture, colorSpace, 256, 256,
+            function (ctx, w, h) {
+              var g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+              g.addColorStop(0, 'rgba(6,14,5,0.52)');
+              g.addColorStop(0.45, 'rgba(6,14,5,0.34)');
+              g.addColorStop(0.75, 'rgba(6,14,5,0.14)');
+              g.addColorStop(1, 'rgba(6,14,5,0)');
+              ctx.fillStyle = g;
+              ctx.fillRect(0, 0, w, h);
+            });
+          var contactMat = stdMat({ map: contactTex, roughness: 1 });
+          contactMat.transparent = true;
+          contactMat.depthWrite = false;
+          contactMat.polygonOffset = true;
+          contactMat.polygonOffsetFactor = -2;
+          contactMat.polygonOffsetUnits = -2;
+          REALISTIC_TREES.forEach(function (spec) {
+            var r = spec.height > 4 ? 2.7 : 1.5;
+            // Shadow-pool offset: away from sun dir (0.48,-0.8) in xz.
+            var cx = spec.x - 0.55, cz = spec.z + 0.9;
+            var baseY = groundY(cx, cz);
+            var geo = new Plane(r * 2, r * 2, 14, 14);
+            geo.rotateX(-Math.PI / 2);
+            var pos = geo.attributes.position;
+            // Ellipse stretched along the shadow direction (-0.51,0.86).
+            for (var vi = 0; vi < pos.count; vi++) {
+              var lx = pos.getX(vi), lz = pos.getZ(vi);
+              var along = lx * -0.51 + lz * 0.86;
+              var across = lx * 0.86 + lz * 0.51;
+              var wx = -0.51 * along * 1.25 + 0.86 * across * 0.92;
+              var wz = 0.86 * along * 1.25 + 0.51 * across * 0.92;
+              pos.setXYZ(vi, wx, groundY(cx + wx, cz + wz) - baseY + 0.035, wz);
+            }
+            pos.needsUpdate = true;
+            geo.computeVertexNormals();
+            var disc = new Mesh(geo, contactMat);
+            disc.position.set(cx, baseY, cz);
+            disc.castShadow = false;
+            disc.receiveShadow = false;
+            disc.renderOrder = 1;
+            disc.userData.nonPickable = true;
+            disc.updateMatrix();
+            disc.matrixAutoUpdate = false;
+            realisticGroup.add(disc);
+          });
+
           // Water: checker board on the far pond bank + markers.
           var waterGroup = makeGroup('water');
           var checkerTex = canvasTex(CanvasTexture, colorSpace, 512, 256,
@@ -3864,6 +3828,421 @@
           return true;
         }
 
+        // Lazy-load the 7 Jungle Jim GLBs on first entering Trees &
+        // Leaves: Meadow boot/frame cost never pays the ~20MB /
+        // ~127k tris, and the warmup gate (which waits for model
+        // loads to settle) is already lifted by then. Each tree is
+        // scaled to its hero height, grounded via the terrain
+        // lookup, castShadow on, leaves receiveShadow off (same as
+        // shipped hero trees), MASK alpha / double-sided as
+        // authored, foliage anisotropy. Leaf materials only are
+        // graded darker rich green to the locked Meadow canopy
+        // palette: the authored leaf texels average pale
+        // yellow-green (~sRGB 90,122,49; linear ~0.10,0.20,0.03)
+        // vs locked mid/sunlit albedo (0.022,0.084,0.014) /
+        // (0.064,0.172,0.026), so a (0.34,0.55,0.48) diffuse
+        // multiplier lands the average between mid and sunlit,
+        // cuts the yellow/red ratio to the locked range, and
+        // keeps the texture's own detail variation. Env/specular
+        // wash off on leaves, same as shipped canopy. On top of the
+        // grade: derived PBR normal/roughness/AO maps for leaves and
+        // bark (authored bark normal kept where present), foliage
+        // SSS translucency, contact-AO discs + soft sun shadows
+        // grounding the trees (buildProps / applyPropVisibility).
+        // Bench @ Q0 in this scene remains the 60 FPS gate before
+        // any Meadow promotion.
+
+        // ---- Realistic Trees PBR + foliage SSS ---------------------
+        // The authored GLBs ship 1024x1024 base colour (bark + leaves)
+        // and a bark normal map, but no leaf normal, no roughness and
+        // no AO maps. Derive those at native resolution from the
+        // authored texels (height = luminance x alpha): leaf/bark
+        // normal from the height gradient, roughness from luminance
+        // (bright waxy leaf / worn bark slightly smoother, dark veins
+        // and crevices rougher), AO from local height contrast (dark
+        // recesses occluded). Cached by a sampled content hash — the
+        // 7 trees share only 4 unique base-colour textures — so this
+        // runs once per unique texture, on first entering the test
+        // scene; Meadow never pays it. Derived maps are linear
+        // (no colour space), mipmapped, anisotropy 8 like the base.
+        var derivedPbrCache = {};
+        function derivedPbrMaps(sourceTex, kind) {
+          var img = sourceTex && sourceTex.image;
+          if (!img || !img.width || !img.height) return null;
+          var w = Math.min(img.width, 1024), h = Math.min(img.height, 1024);
+          try {
+            var probe = document.createElement('canvas');
+            probe.width = 32; probe.height = 32;
+            var pctx = probe.getContext('2d');
+            pctx.drawImage(img, 0, 0, 32, 32);
+            var pd = pctx.getImageData(0, 0, 32, 32).data;
+            var hash = kind + ':' + w + 'x' + h + ':';
+            for (var pi = 0; pi < pd.length; pi += 97) hash += pd[pi] + ',';
+            if (derivedPbrCache[hash]) return derivedPbrCache[hash];
+            var src = document.createElement('canvas');
+            src.width = w; src.height = h;
+            var sctx = src.getContext('2d');
+            sctx.drawImage(img, 0, 0, w, h);
+            var px = sctx.getImageData(0, 0, w, h).data;
+            var height = new Float32Array(w * h);
+            var lum = new Float32Array(w * h);
+            for (var i = 0; i < w * h; i++) {
+              var r = px[i * 4] / 255, g = px[i * 4 + 1] / 255,
+                b = px[i * 4 + 2] / 255, a = px[i * 4 + 3] / 255;
+              lum[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              height[i] = lum[i] * (kind === 'leaves' ? a : 1);
+            }
+            function sample(x, y) {
+              x = (x + w) % w; y = (y + h) % h;
+              return height[y * w + x];
+            }
+            var nCanvas = document.createElement('canvas');
+            nCanvas.width = w; nCanvas.height = h;
+            var rCanvas = document.createElement('canvas');
+            rCanvas.width = w; rCanvas.height = h;
+            var aCanvas = document.createElement('canvas');
+            aCanvas.width = w; aCanvas.height = h;
+            var nCtx = nCanvas.getContext('2d');
+            var rCtx = rCanvas.getContext('2d');
+            var aCtx = aCanvas.getContext('2d');
+            var nImg = nCtx.createImageData(w, h);
+            var rImg = rCtx.createImageData(w, h);
+            var aImg = aCtx.createImageData(w, h);
+            var strength = kind === 'leaves' ? 3.1 : 4.4;
+            for (var y = 0; y < h; y++) {
+              for (var x = 0; x < w; x++) {
+                var idx = y * w + x, o = idx * 4;
+                var dx = (sample(x - 1, y) - sample(x + 1, y)) * strength;
+                var dy = (sample(x, y + 1) - sample(x, y - 1)) * strength;
+                var inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+                nImg.data[o] = (dx * inv * 0.5 + 0.5) * 255;
+                nImg.data[o + 1] = (dy * inv * 0.5 + 0.5) * 255;
+                nImg.data[o + 2] = (inv * 0.5 + 0.5) * 255;
+                nImg.data[o + 3] = 255;
+                // Roughness: leaves 0.80 (bright waxy) .. 0.96 (dark
+                // vein); bark 0.86 (worn ridge) .. 1.0 (crevice).
+                var rough = kind === 'leaves'
+                  ? 0.97 - 0.25 * Math.min(1, lum[idx] * 2.2)
+                  : 1.0 - 0.18 * Math.min(1, lum[idx] * 1.8);
+                var rv = Math.round(Math.max(0, Math.min(1, rough)) * 255);
+                rImg.data[o] = rv; rImg.data[o + 1] = rv;
+                rImg.data[o + 2] = rv; rImg.data[o + 3] = 255;
+                // AO: recessed texels (below their neighbourhood
+                // height) occlude; kept mild so the darker rich-green
+                // grade never goes murky/black.
+                var avg = (sample(x - 3, y) + sample(x + 3, y) +
+                  sample(x, y - 3) + sample(x, y + 3)) * 0.25;
+                var recess = Math.max(0, avg - height[idx]);
+                var ao = kind === 'leaves'
+                  ? Math.max(0.60, 1 - recess * 3.1)
+                  : Math.max(0.46, 1 - recess * 4.2);
+                var av = Math.round(ao * 255);
+                aImg.data[o] = av; aImg.data[o + 1] = av;
+                aImg.data[o + 2] = av; aImg.data[o + 3] = 255;
+              }
+            }
+            nCtx.putImageData(nImg, 0, 0);
+            rCtx.putImageData(rImg, 0, 0);
+            aCtx.putImageData(aImg, 0, 0);
+            var Tex = sourceTex.constructor;
+            function toTex(canvas) {
+              var t = new Tex(canvas);
+              t.wrapS = sourceTex.wrapS;
+              t.wrapT = sourceTex.wrapT;
+              t.flipY = sourceTex.flipY;
+              t.anisotropy = 16;
+              t.needsUpdate = true;
+              return t;
+            }
+            var maps = {
+              normalMap: toTex(nCanvas),
+              roughnessMap: toTex(rCanvas),
+              aoMap: toTex(aCanvas),
+            };
+            derivedPbrCache[hash] = maps;
+            return maps;
+          } catch (e) {
+            return null; // authored maps only; never break the load
+          }
+        }
+        // Foliage subsurface scattering / translucency: light
+        // filtering through the leaf cards when looking toward the
+        // sun. Injected into the leaf MeshStandardMaterial only —
+        // backlit term pow(dot(V,-L)) tinted by the graded diffuse
+        // (green-shifted, so the glow stays rich green, never pale
+        // wash), a wrapped-diffuse softening so the shadow side
+        // rolls off instead of going black, and the derived AO map
+        // attenuating it so canopy interiors stay darker than the
+        // sunlit shell. Sun dir is the engine's fixed unit vector
+        // (0.48,0.36,-0.8); colour matches the warm directional.
+        var leafSssUniforms = {
+          uSkySunDir: { value: [0.48, 0.36, -0.8] },
+          uSkySunColor: { value: [1.0, 0.93, 0.80] },
+          uSkySssStrength: { value: 0.7 },
+        };
+        function applyLeafSss(m) {
+          if (m.__skyLeafSss) return;
+          m.__skyLeafSss = true;
+          m.onBeforeCompile = function (shader) {
+            shader.uniforms.uSkySunDir = leafSssUniforms.uSkySunDir;
+            shader.uniforms.uSkySunColor = leafSssUniforms.uSkySunColor;
+            shader.uniforms.uSkySssStrength = leafSssUniforms.uSkySssStrength;
+            shader.vertexShader =
+              'varying vec3 vSkyWorldPos;\nvarying vec3 vSkyWorldNormal;\n' +
+              shader.vertexShader
+                .replace('#include <beginnormal_vertex>',
+                  '#include <beginnormal_vertex>\n' +
+                  'vSkyWorldNormal = normalize(mat3(modelMatrix) * objectNormal);')
+                .replace('#include <begin_vertex>',
+                  '#include <begin_vertex>\n' +
+                  'vSkyWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+            shader.fragmentShader =
+              'uniform vec3 uSkySunDir;\nuniform vec3 uSkySunColor;\n' +
+              'uniform float uSkySssStrength;\n' +
+              'varying vec3 vSkyWorldPos;\nvarying vec3 vSkyWorldNormal;\n' +
+              // World-anchored cluster field (~1.3m cells), same
+              // scale as the Meadow canopy: per-cluster lime/olive
+              // variation + rim breakup from one smooth noise.
+              'float skyHash13(vec3 p) {\n' +
+              '  p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.13));\n' +
+              '  p *= 17.0;\n' +
+              '  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));\n' +
+              '}\n' +
+              'float skyNoise3(vec3 p) {\n' +
+              '  vec3 i = floor(p);\n' +
+              '  vec3 f = fract(p);\n' +
+              '  f = f * f * (3.0 - 2.0 * f);\n' +
+              '  return mix(\n' +
+              '    mix(mix(skyHash13(i), skyHash13(i + vec3(1.0, 0.0, 0.0)), f.x),\n' +
+              '        mix(skyHash13(i + vec3(0.0, 1.0, 0.0)), skyHash13(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),\n' +
+              '    mix(mix(skyHash13(i + vec3(0.0, 0.0, 1.0)), skyHash13(i + vec3(1.0, 0.0, 1.0)), f.x),\n' +
+              '        mix(skyHash13(i + vec3(0.0, 1.0, 1.0)), skyHash13(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),\n' +
+              '    f.z);\n' +
+              '}\n' +
+              shader.fragmentShader.replace('#include <opaque_fragment>',
+                '{\n' +
+                '  vec3 skyV = normalize(cameraPosition - vSkyWorldPos);\n' +
+                '  vec3 skyN = normalize(vSkyWorldNormal);\n' +
+                '  if (!gl_FrontFacing) skyN = -skyN;\n' +
+                '  float skyCamDist = length(cameraPosition - vSkyWorldPos);\n' +
+                '  float skyCluster = skyNoise3(vSkyWorldPos * 0.78);\n' +
+                // Per-cluster variation + warm push toward the
+                // sunlit grass-tip tone: lime new growth on high
+                // clusters, warmer olive on low ones.
+                '  float skyLimeW = smoothstep(0.60, 0.86, skyCluster);\n' +
+                '  float skyOliveW = 1.0 - smoothstep(0.14, 0.40, skyCluster);\n' +
+                '  outgoingLight *= mix(vec3(1.0), vec3(1.22, 1.16, 0.80), skyLimeW * 0.55);\n' +
+                '  outgoingLight *= mix(vec3(1.0), vec3(1.14, 0.98, 0.74), skyOliveW * 0.45);\n' +
+                '  outgoingLight *= vec3(1.055, 1.020, 0.940);\n' +
+                // Silhouette breakup: thin grazing rim fragments
+                // in low clusters so sky bleeds through the edge.
+                '  float skyGraze = 1.0 - abs(dot(skyV, skyN));\n' +
+                '  float skyBreakW = smoothstep(0.80, 0.97, skyGraze) *\n' +
+                '                    (1.0 - smoothstep(38.0, 52.0, skyCamDist));\n' +
+                '  if (skyCluster < skyBreakW * 0.30) discard;\n' +
+                '  float skyBack = pow(clamp(dot(skyV, -uSkySunDir), 0.0, 1.0), 3.0);\n' +
+                '  float skyWrap = clamp((dot(skyN, uSkySunDir) + 0.6) / 1.6, 0.0, 1.0);\n' +
+                '  float skyAo = 1.0;\n' +
+                '  #ifdef USE_AOMAP\n' +
+                '    skyAo = texture2D(aoMap, vAoMapUv).r;\n' +
+                '  #endif\n' +
+                '  vec3 skyTransmit = diffuseColor.rgb * vec3(1.45, 1.90, 0.68);\n' +
+                '  outgoingLight += uSkySunColor * skyTransmit * skyAo *\n' +
+                '    (skyBack * 0.85 + skyWrap * skyBack * 0.35) * uSkySssStrength;\n' +
+                '  float skyRim = pow(1.0 - abs(dot(skyV, skyN)), 2.2);\n' +
+                '  float skyBackBroad = pow(clamp(dot(skyV, -uSkySunDir), 0.0, 1.0), 1.6);\n' +
+                '  outgoingLight += uSkySunColor * skyTransmit * skyAo *\n' +
+                '    skyRim * skyBackBroad * 1.25 * uSkySssStrength;\n' +
+                '  float skyHemi = clamp(skyN.y * 0.5 + 0.5, 0.0, 1.0);\n' +
+                '  vec3 skyAmbient = mix(vec3(0.20, 0.26, 0.12),\n' +
+                '                        vec3(0.21, 0.31, 0.43), skyHemi);\n' +
+                '  outgoingLight += diffuseColor.rgb * skyAmbient *\n' +
+                '    mix(0.55, 1.0, skyAo) * 0.85;\n' +
+                // Aerial perspective, same curve as Meadow canopy:
+                // 24-85m, up to 18% toward horizon blue-white,
+                // shadow contrast softening with distance.
+                '  float skyAerial = smoothstep(24.0, 85.0, skyCamDist) * 0.18;\n' +
+                '  outgoingLight = mix(outgoingLight, vec3(0.46, 0.64, 0.82), skyAerial);\n' +
+                '}\n#include <opaque_fragment>');
+          };
+          m.customProgramCacheKey = function () { return 'sky-leaf-sss-v3-aerial'; };
+        }
+        // Trunk-to-grass contact: height-based AO over the lower
+        // ~0.9m of bark plus a warm-green bounce tint at the very
+        // base, so trunks anchor into the ground instead of
+        // intersecting it with a hard seam. Ground height is the
+        // tree's own spec position, baked as a uniform.
+        function applyBarkBaseAo(m, groundY) {
+          if (m.__skyBarkBaseAo) return;
+          m.__skyBarkBaseAo = true;
+          var prevCompile = m.onBeforeCompile;
+          m.onBeforeCompile = function (shader) {
+            if (prevCompile) prevCompile(shader);
+            shader.uniforms.uSkyGroundY = { value: groundY };
+            shader.vertexShader =
+              'varying vec3 vSkyBarkWorldPos;\n' +
+              shader.vertexShader.replace('#include <begin_vertex>',
+                '#include <begin_vertex>\n' +
+                'vSkyBarkWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+            shader.fragmentShader =
+              'uniform float uSkyGroundY;\n' +
+              'varying vec3 vSkyBarkWorldPos;\n' +
+              shader.fragmentShader.replace('#include <color_fragment>',
+                '#include <color_fragment>\n' +
+                '{\n' +
+                '  float skyAbove = vSkyBarkWorldPos.y - uSkyGroundY;\n' +
+                '  diffuseColor.rgb *= mix(0.46, 1.0,\n' +
+                '    smoothstep(-0.05, 0.90, skyAbove));\n' +
+                '  diffuseColor.rgb *= mix(vec3(0.84, 0.97, 0.80), vec3(1.0),\n' +
+                '    smoothstep(0.0, 0.85, skyAbove));\n' +
+                '}\n');
+          };
+          m.customProgramCacheKey = function () {
+            return 'sky-bark-base-ao-v1';
+          };
+        }
+        function loadRealisticTrees() {
+          if (realisticStarted || !realisticGroup ||
+              !window.__SKY_GLTF_LOADER__ || !window.__skyLoadModel) {
+            return false;
+          }
+          realisticStarted = true;
+          realisticState.started = true;
+          if (activeScene === 'trees' && presetIdx < 0) {
+            caption.textContent = 'Loading Realistic Trees Collection ' +
+              '(7 trees by Jungle Jim, CC BY 4.0)…';
+          }
+          var diag = window.__SKY_ENV__ && window.__SKY_ENV__.__diag;
+          if (diag && diag.terrain && diag.terrain.geometry &&
+              !diag.terrain.geometry.boundingBox) {
+            diag.terrain.geometry.computeBoundingBox();
+          }
+          var Box3 = diag && diag.terrain && diag.terrain.geometry &&
+            diag.terrain.geometry.boundingBox
+            ? diag.terrain.geometry.boundingBox.constructor : null;
+          function settled() {
+            if (realisticState.loaded + realisticState.failed <
+                realisticState.total) return;
+            realisticState.done = true;
+            var renderer = window.__SKY_RENDERER__;
+            if (renderer && renderer.shadowMap) {
+              renderer.shadowMap.needsUpdate = true;
+            }
+            if (activeScene === 'trees' && presetIdx < 0) {
+              caption.textContent = 'Realistic Trees Collection: ' +
+                realisticState.loaded + '/' + realisticState.total +
+                ' loaded at ~6.5m (bush 2.6m), ~127k tris, warmer/brighter Day-1 ' +
+                'leaves, lifted shadows + edge SSS + trunk-base AO + PBR maps, contact AO — by Jungle Jim, CC BY 4.0 (skfb.ly/pDzJR). ' +
+                'V = views; Bench @ Q0 gates Meadow promotion.';
+            }
+            if (window.console && console.info) {
+              console.info('[SkyAtmos] Realistic Trees Collection: ' +
+                realisticState.loaded + '/' + realisticState.total +
+                ' loaded, ' + realisticState.failed + ' failed');
+            }
+          }
+          REALISTIC_TREES.forEach(function (spec) {
+            var path = 'assets/trees/realistic/' + spec.file + '.glb';
+            window.__skyLoadModel(window.__SKY_GLTF_LOADER__, path,
+              function (gltf) {
+                try {
+                  var root = gltf.scene;
+                  root.name = 'RealisticTree_' + spec.file;
+                  root.rotation.y = spec.rotY;
+                  root.updateMatrixWorld(true);
+                  var scale = 1, cx = 0, cz = 0, minY = 0;
+                  if (Box3) {
+                    var bb = new Box3().setFromObject(root);
+                    var sizeY = Math.max(bb.max.y - bb.min.y, 0.01);
+                    scale = spec.height / sizeY;
+                    cx = (bb.min.x + bb.max.x) / 2;
+                    cz = (bb.min.z + bb.max.z) / 2;
+                    minY = bb.min.y;
+                  }
+                  root.scale.set(scale, scale, scale);
+                  root.position.set(
+                    spec.x - cx * scale,
+                    groundY(spec.x, spec.z) - minY * scale - 0.03,
+                    spec.z - cz * scale);
+                  root.traverse(function (o) {
+                    o.userData.nonPickable = true;
+                    if (o.isMesh) {
+                      var mats = Array.isArray(o.material)
+                        ? o.material : [o.material];
+                      var isLeaves = mats.some(function (m) {
+                        return m && /leaves/i.test(m.name || '');
+                      });
+                      o.castShadow = true;
+                      o.receiveShadow = !isLeaves;
+                      mats.forEach(function (m) {
+                        if (!m) return;
+                        if (m.map) m.map.anisotropy = 16;
+                        if (m.normalMap) m.normalMap.anisotropy = 16;
+                        var isLeafMat = /leaves/i.test(m.name || '');
+                        var pbr = m.map
+                          ? derivedPbrMaps(m.map, isLeafMat ? 'leaves' : 'bark')
+                          : null;
+                        if (pbr) {
+                          // Authored bark normal wins where present;
+                          // derived fills leaf normal + bush bark.
+                          if (!m.normalMap) {
+                            m.normalMap = pbr.normalMap;
+                            if (m.normalScale && m.normalScale.set) {
+                              var ns = isLeafMat ? 0.92 : 1.18;
+                              m.normalScale.set(ns, ns);
+                            }
+                          }
+                          m.roughnessMap = pbr.roughnessMap;
+                          m.aoMap = pbr.aoMap;
+                          m.aoMapIntensity = isLeafMat ? 0.85 : 1.0;
+                        }
+                        m.metalness = 0;
+                        if (isLeafMat) {
+                          if (m.color && m.color.setRGB) {
+                            m.color.setRGB(0.44, 0.66, 0.50);
+                          }
+                          m.envMapIntensity = 0;
+                          // Roughness map carries the value; factor
+                          // stays 1 so the map range is honoured.
+                          m.roughness = pbr ? 1.0 : 0.95;
+                          applyLeafSss(m);
+                        } else {
+                          // Bark: tame env wash, roughness from map,
+                          // height AO grounding the trunk base.
+                          m.envMapIntensity = 0.16;
+                          m.roughness = pbr ? 1.0 : 0.92;
+                          applyBarkBaseAo(m, groundY(spec.x, spec.z));
+                        }
+                        m.needsUpdate = true;
+                      });
+                    }
+                  });
+                  root.updateMatrixWorld(true);
+                  root.traverse(function (o) {
+                    o.updateMatrix();
+                    o.matrixAutoUpdate = false;
+                  });
+                  realisticGroup.add(root);
+                  var renderer = window.__SKY_RENDERER__;
+                  if (renderer && renderer.shadowMap) {
+                    renderer.shadowMap.needsUpdate = true;
+                  }
+                  realisticState.loaded++;
+                } catch (e) {
+                  realisticState.failed++;
+                  if (window.console && console.warn) {
+                    console.warn('[SkyAtmos] realistic tree place failed:', path, e);
+                  }
+                }
+                settled();
+              }, undefined, function () {
+                realisticState.failed++;
+                settled();
+              });
+          });
+          return true;
+        }
+
         // Prop visibility follows the active scene, enforced both in
         // the per-frame scene apply (bench phases included) and by
         // the UI poll below. Meadow: everything hidden, zero cost.
@@ -3871,6 +4250,24 @@
           Object.keys(propGroups).forEach(function (id) {
             propGroups[id].visible = id === activeScene;
           });
+          if (realisticGroup) {
+            var flags = window.__SKY_DIAG_FLAGS__;
+            realisticGroup.visible = !(flags && flags.realisticTrees);
+          }
+          // Soft directional lighting for the lineup: widen the sun
+          // shadow PCF radius while Trees & Leaves is active so the
+          // canopy shadows pool softly and ground the trees, then
+          // restore the shipped Meadow radius (4) in every other
+          // scene — Meadow's locked look never changes. Radius is a
+          // shader uniform, so this costs no shadow-map redraw.
+          var diag2 = window.__SKY_ENV__ && window.__SKY_ENV__.__diag;
+          var sun = diag2 && diag2.sun;
+          if (sun && sun.shadow) {
+            var wantRadius = activeScene === 'trees' ? 7 : 4;
+            if (sun.shadow.radius !== wantRadius) {
+              sun.shadow.radius = wantRadius;
+            }
+          }
         }
         if (window.__SKY_SCENE_APPLY__ && !window.__SKY_SCENE_APPLY__.__skyProps) {
           var origApply = window.__SKY_SCENE_APPLY__;
@@ -3982,6 +4379,7 @@
           var menuOpen = menuEl && menuEl.style.display &&
             menuEl.style.display !== 'none';
           bar.style.display = PRESETS[activeScene] && !menuOpen ? 'flex' : 'none';
+          if (activeScene === 'trees') loadRealisticTrees();
           applyPropVisibility();
         }, 250);
 
@@ -3990,6 +4388,8 @@
           applyPreset: applyPreset,
           propsBuilt: function () { return propsBuilt; },
           lineupBuilt: false,
+          realisticTrees: realisticState,
+          loadRealisticTrees: loadRealisticTrees,
           groundY: groundY,
         };
       })();
@@ -4010,8 +4410,8 @@
       //
       // Fix: intercept the ready signal and hold the loading overlay
       // until (1) every model load has settled and spawning has gone
-      // quiet (instanced-mesh / grass-chunk counts stable), (2) tufts
-      // are built, (3) every scene texture is uploaded via
+      // quiet (instanced-mesh counts stable), (2) 3D blade grass
+      // (all grass) is built, (3) every scene texture is uploaded via
       // renderer.initTexture, (4) all programs are compiled via
       // compileAsync (traverses hidden objects too: direct sky,
       // reflection LODs), and (5) one all-visible render with a forced
@@ -4027,7 +4427,7 @@
         var state = {
           phase: 'waiting for scene build',
           modelsStarted: 0, modelsSettled: 0, modelsFailed: 0,
-          instanced: 0, tufts: false, textures: 0, programs: 0,
+          instanced: 0, blades: false, textures: 0, programs: 0,
           shadow: false, waterFrames: 0, skySlices: null,
           ms: 0, done: false, timedOut: false, note: '',
         };
@@ -4068,7 +4468,7 @@
           state.modelsStarted = loads.started || 0;
           state.modelsSettled = loads.settled || 0;
           state.modelsFailed = loads.failed || 0;
-          state.tufts = !!window.__SKY_TUFTS__;
+          state.blades = !!(window.__SKY_BLADES3D__ && window.__SKY_BLADES3D__.built);
           var cache = window.__SKY_SKY_CACHE__;
           if (cache && cache.validSlices != null) {
             state.skySlices = cache.validSlices;
@@ -4167,11 +4567,29 @@
             if (d2 && d2.software) {
               state.note = (state.note ? state.note + '; ' : '') +
                 'software GL: light warmup (no forced compile/render)';
+              // Blades render (reduced count) in software mode too;
+              // wait for them so the first revealed frame has the
+              // standing strips, not just the flat lawn texture.
+              state.phase = 'growing 3d blade grass';
+              var bladeDeadlineSw = performance.now() + 8000;
+              while (!(window.__SKY_BLADES3D__ &&
+                       (window.__SKY_BLADES3D__.built ||
+                        window.__SKY_BLADES3D__.error)) &&
+                     performance.now() < bladeDeadlineSw) {
+                await sleep(150);
+              }
+              syncCounts();
             } else if (renderer && scene && camera) {
-              // (2) Tufts (built once a first instanced mesh exists).
-              state.phase = 'growing meadow tufts';
-              var tuftDeadline = performance.now() + 5000;
-              while (!window.__SKY_TUFTS__ && performance.now() < tuftDeadline) {
+              // (2) 3D blades = all grass (built once flora provides
+              // an instanced mesh + mapped texture to borrow
+              // constructors from). Wait so the first revealed
+              // frame already has the full sward.
+              state.phase = 'growing 3d blade grass';
+              var bladeDeadline = performance.now() + 8000;
+              while (!(window.__SKY_BLADES3D__ &&
+                       (window.__SKY_BLADES3D__.built ||
+                        window.__SKY_BLADES3D__.error)) &&
+                     performance.now() < bladeDeadline) {
                 await sleep(150);
               }
               syncCounts();
@@ -5086,6 +5504,1088 @@
             })();
           }
         } catch (e) {}
+      })();
+    </script>
+    <script>
+      // 3D blade grass — ALL grass (Anthony: "replace all grass
+      // with it"). The GLB card grass (tall/bermuda/seed/weeds,
+      // ~330-400k submitted tris + ~165 alpha-test draws near the
+      // camera) and the cross-quad tufts are REMOVED. One system
+      // now carries the whole sward in Meadow + Grass & Soil:
+      // textured V-fold blade geometry (6 tris/blade, opaque, no
+      // alpha discard) in three toroidal tile rings, handing off
+      // only to the baked ground shader at the horizon.
+      //
+      // Eye-math LOD (cheap where the eye can't resolve it, full
+      // detail close — no density cliff):
+      //  near ring  5m tiles, 81 blades/m2 clump-fanned, full
+      //             painted texture (vein/gradient/dry tips), SSS.
+      //  mid ring   10m tiles, 26/m2 cap thinned by distance,
+      //             band 8.5-27m overlapping the near fade-out.
+      //  far ring   20m tiles, 9/m2 cap thinned by distance,
+      //             band 18-54m; blades widen/grow with distance
+      //             (width x~4 at 26m, x~8 at 52m, height x1.45)
+      //             so each far blade reads as a grass clump
+      //             silhouette and screen coverage stays roughly
+      //             continuous while density falls ~1/d2. Texture
+      //             detail fades to the mean gradient by ~7m and
+      //             the fetch is skipped past 7.5m (veins are
+      //             sub-pixel there; they would only shimmer).
+      //  horizon    past ~54m only the baked ground shader (lawn
+      //             texture + normal + far color-match + edge
+      //             haze) — the one place flat ground is honest.
+      // Band fades are per-blade staggered shrink/grow, so ring
+      // handoffs (11-15m, 21-27m, 42-54m) have no visible ring.
+      //
+      // Cloud-style amortization (never pay the whole system in
+      // one frame, reuse baked work):
+      //  1. Baked pattern per ring, generated once into
+      //     instanceMatrix storage (translation = root, diagonal
+      //     = seeds), never rewritten. Recycling a tile is a
+      //     transform change only — zero buffer re-uploads.
+      //  2. Slice recycle: each 5x5 toroidal ring follows the
+      //     camera; crossing a tile boundary queues the wrapped
+      //     row/column and moves ONE tile per frame per ring.
+      //     Wrapped tiles sit past their band fade, so moves are
+      //     invisible. Teleports/presets/scene entry snap once.
+      //  3. Per-tile count LOD (shuffled slots thin evenly) +
+      //     shader band cull before any texture fetch; tiles
+      //     fully outside the authored 124m map submit nothing.
+      // Submitted at Q0 ~60-67k blades / ~360-405k tris in ~67
+      // draws, vs ~485k tris / ~214 draws for the old GLB cards +
+      // tufts + near blades combined — the Bench gate is Meadow
+      // baseline @ locked Q0 holding 60 FPS; the '3D blades off'
+      // phase now prices ALL grass. ?blades3d=off is the escape
+      // hatch (bare baked ground, for A/B only).
+      // Messy-blade pass (Anthony: "too perfect... real grass is
+      // messy"): perfection broken per blade, zero added tris/
+      // draws/instances. Three extra seeds ride the unused
+      // off-diagonal instanceMatrix slots. Length 0.40-1.52x
+      // (most short, few tall), width 0.36-1.78x (thin to broad),
+      // ~half bent hard, ~13% snapped/folded with pale broken
+      // tips, twist + per-blade normal tilt so no two blades
+      // catch light alike. Dead-grass tint channel: condition
+      // score = per-blade seed + dry-patch noise (dead/yellow
+      // cluster in dry patches, not salt-and-pepper) — a few %
+      // fully dead straw (shorter, thinner, drooped, matte),
+      // broader yellowing, dirt-brown bases. Lighting pass in
+      // the same shader: hemisphere ambient (sky/ground bounce)
+      // x per-blade/clump/base AO + wrapped sun, SSS strength
+      // per blade (thin blades transmit most, dead ~none,
+      // yellowed transmit warmer), sheen per blade. Coverage up
+      // all rings (keep curves +~18% submitted, ~71k blades /
+      // ~426k tris at centre vs 60k/360k, still under the old
+      // 485k card load; wider mean blade; inter-clump strays
+      // fill the holes between near clumps) — Bench @ Q0
+      // holding 60 in Meadow is the gate, '3D blades off'
+      // prices all of it.
+      (function () {
+        var RINGS = [
+          { name: 'near', tile: 5, n: 5, clumps: 15, perClump: 9,
+            band: [-10, -9, 11, 15], keepMode: 'nd',
+            keep: [[2.5, 1], [5, 0.90], [7.5, 0.62], [10, 0.42],
+                   [12.5, 0.26]] },
+          { name: 'mid', tile: 10, n: 5, grid: 51,
+            band: [8.5, 13.5, 21, 27], keepMode: 'cd',
+            keep: [[8, 0.38], [14, 0.62], [20, 0.50], [26, 0.32]] },
+          { name: 'far', tile: 20, n: 5, grid: 60,
+            band: [18, 26, 42, 54], keepMode: 'cd',
+            keep: [[15, 0.16], [25, 0.50], [35, 0.45], [45, 0.32],
+                   [55, 0.19]] },
+        ];
+        // Governor tiers thin count only, gently: blades are ALL
+        // the grass now, so deep cuts would bare the meadow.
+        // Q0/Q1 = full density (Bench @ Q0 unaffected).
+        var TIER_KEEP = [1, 1, 0.95, 0.9, 0.84, 0.78, 0.7, 0.62];
+        var state = {
+          built: false, error: null, software: false,
+          tiles: 0, visibleTiles: 0, submittedBlades: 0,
+          submittedTris: 0, recycled: 0, queued: 0, rings: {},
+          scene: 'meadow+grass ALL grass (near/mid/far blade rings, baked ground horizon only)',
+          variation: 'strips restored: taller/wider/brighter blades stand clear of the lawn texture (same instances/verts), messy dead/yellow/SSS material retained; software GL renders rings at 16% count instead of hiding grass (flat-lawn bug)',
+          texture: '256x512 painted blade: centre vein, veins, dirt-speckle base, dry/broken flecks',
+          shading: 'dry tan/straw + yellow-tip mix raised (visible small % dead, broader yellowing, dry-clump tip straw), anti-crisp without blur (softer vein detail, anisotropy 8, sheen trimmed, 10% desat; no TAA/FXAA), hemisphere ambient+warm ground bounce x AO, wrapped sun, broad SSS; near ring + trunk clumps cast real blade shadows (custom depth, shadow refresh every 12f @Q0)',
+        };
+        window.__SKY_BLADES3D__ = state;
+        var disabled = false;
+        try {
+          disabled = new URLSearchParams(location.search)
+            .get('blades3d') === 'off';
+        } catch (e) { /* default: blades on */ }
+        if (disabled) { state.error = 'disabled (?blades3d=off)'; return; }
+
+        var group = null, rings = [], built = false, lastCam = null;
+        var trunkClumpBlades = 0;
+
+        function rng(seed) {
+          var t = seed >>> 0;
+          return function () {
+            t |= 0; t = (t + 1831565813) | 0;
+            var n = Math.imul(t ^ (t >>> 15), 1 | t);
+            n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
+            return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        function tileHash(tx, tz) {
+          var h = Math.imul(tx | 0, 374761393) +
+            Math.imul(tz | 0, 668265263);
+          h = Math.imul(h ^ (h >>> 13), 1274126177);
+          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        }
+        function keepFor(cfg, d) {
+          for (var i = 0; i < cfg.keep.length; i++) {
+            if (d < cfg.keep[i][0]) return cfg.keep[i][1];
+          }
+          return 0;
+        }
+
+        function build() {
+          var env = window.__SKY_ENV__;
+          var scene = window.__SKY_SCENE__;
+          if (!env || !env.__diag || !scene) return false;
+          var diag = env.__diag;
+          // Software GL still builds the rings (tick thins the
+          // submitted count); aborting here left flat lawn only.
+          state.software = !!diag.software;
+          if (!diag.grassGroup || !diag.terrainLookup || !diag.sky ||
+              !diag.terrain) return false;
+          var sample = null, texMap = null;
+          scene.traverse(function (o) {
+            if (!sample && o.isInstancedMesh) sample = o;
+            if (!texMap && o.material && o.material.map &&
+                o.material.map.isTexture && !o.material.map.isDataTexture) {
+              texMap = o.material.map;
+            }
+          });
+          if (!sample || !texMap) return false;
+
+          var InstancedMesh = sample.constructor;
+          var BufferGeometry = sample.geometry.constructor;
+          var BufferAttribute =
+            sample.geometry.getAttribute('position').constructor;
+          var ShaderMaterial = diag.sky.material.constructor;
+          var Color = diag.terrain.material.color.constructor;
+          var Group = diag.grassGroup.constructor;
+          var Sphere = sample.boundingSphere
+            ? sample.boundingSphere.constructor : null;
+          var Vector3 = diag.sun.position.constructor;
+
+          // One blade: V-fold strip, base row (3 verts) -> mid row
+          // (3, tapered to 62%) -> tip point. position.x = across
+          // (unit width), position.z = fold depth (ridge proud),
+          // uv.y = height fraction. Bend/lean/wind in the shader.
+          var pos = [
+            -0.5, 0, 0,   0, 0, 0.20,   0.5, 0, 0,
+            -0.29, 0.55, 0.02,   0.02, 0.55, 0.15,   0.33, 0.55, 0.02,
+            0.07, 1, 0.05,
+          ];
+          var uv = [0, 0, 0.5, 0, 1, 0, 0, 0.55, 0.5, 0.55, 1, 0.55, 0.5, 1];
+          var idx = [0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 3, 4, 6, 4, 5, 6];
+          var geo = new BufferGeometry();
+          geo.setAttribute('position',
+            new BufferAttribute(new Float32Array(pos), 3));
+          geo.setAttribute('uv',
+            new BufferAttribute(new Float32Array(uv), 2));
+          geo.setAttribute('normal', new BufferAttribute(
+            new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+              0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+          geo.setIndex(idx);
+
+          function makeBladeTexture() {
+            var W = 256, H = 512;
+            var canvas = document.createElement('canvas');
+            canvas.width = W; canvas.height = H;
+            var ctx = canvas.getContext('2d');
+            var rand = rng(20261218);
+            var grad = ctx.createLinearGradient(0, H, 0, 0);
+            grad.addColorStop(0, '#241a0e');
+            grad.addColorStop(0.09, '#1d2c10');
+            grad.addColorStop(0.20, '#1c3a12');
+            grad.addColorStop(0.45, '#356622');
+            grad.addColorStop(0.72, '#4d8530');
+            grad.addColorStop(0.92, '#679c42');
+            grad.addColorStop(1, '#7cab4d');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            // Longitudinal veins: thin wavy vertical strokes,
+            // alternating darker/lighter than the ground colour.
+            for (var i = 0; i < 110; i++) {
+              var vx = 6 + rand() * (W - 12);
+              var drift = (rand() - 0.5) * 14;
+              var topY = rand() * H * 0.35;
+              ctx.strokeStyle = rand() < 0.55
+                ? 'rgba(18,42,12,' + (0.10 + rand() * 0.16) + ')'
+                : 'rgba(127,174,82,' + (0.07 + rand() * 0.13) + ')';
+              ctx.lineWidth = 0.8 + rand() * 1.8;
+              ctx.beginPath();
+              ctx.moveTo(vx, H);
+              ctx.quadraticCurveTo(vx + drift * 0.4, H * 0.55,
+                vx + drift, topY);
+              ctx.stroke();
+            }
+            // Vertical blotch streaks (pigment unevenness).
+            for (var b = 0; b < 150; b++) {
+              var bx = rand() * W, by = rand() * H;
+              ctx.fillStyle = rand() < 0.5
+                ? 'rgba(16,38,10,' + (0.04 + rand() * 0.07) + ')'
+                : 'rgba(140,185,90,' + (0.03 + rand() * 0.06) + ')';
+              ctx.beginPath();
+              ctx.ellipse(bx, by, 2 + rand() * 7, 18 + rand() * 60,
+                (rand() - 0.5) * 0.12, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Dirt speckle at the base (shader adds the strong
+            // per-blade dirt gradient on top).
+            for (var g = 0; g < 260; g++) {
+              var gx2 = rand() * W;
+              var gy2 = H - Math.pow(rand(), 1.6) * H * 0.20;
+              ctx.fillStyle = rand() < 0.6
+                ? 'rgba(52,38,20,' + (0.15 + rand() * 0.30) + ')'
+                : 'rgba(96,74,42,' + (0.10 + rand() * 0.22) + ')';
+              ctx.beginPath();
+              ctx.ellipse(gx2, gy2, 1 + rand() * 4, 2 + rand() * 9,
+                (rand() - 0.5) * 0.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Dry flecks toward the tip (shader adds the strong
+            // per-blade dead/yellow/broken-tip variation on top).
+            for (var d = 0; d < 110; d++) {
+              var dx = rand() * W, dy = rand() * H * 0.30;
+              ctx.strokeStyle = 'rgba(179,155,88,' +
+                (0.08 + rand() * 0.16) + ')';
+              ctx.lineWidth = 0.8 + rand() * 1.4;
+              ctx.beginPath();
+              ctx.moveTo(dx, dy + 14 + rand() * 30);
+              ctx.lineTo(dx + (rand() - 0.5) * 6, dy);
+              ctx.stroke();
+            }
+            // Edge darkening + centre rib light (V-fold read).
+            var side = ctx.createLinearGradient(0, 0, W, 0);
+            side.addColorStop(0, 'rgba(8,22,6,0.42)');
+            side.addColorStop(0.22, 'rgba(8,22,6,0)');
+            side.addColorStop(0.5, 'rgba(190,220,140,0.16)');
+            side.addColorStop(0.78, 'rgba(8,22,6,0)');
+            side.addColorStop(1, 'rgba(8,22,6,0.42)');
+            ctx.fillStyle = side;
+            ctx.fillRect(0, 0, W, H);
+            // Centre vein: pale tapered rib + dark grooves.
+            ctx.fillStyle = 'rgba(168,205,120,0.38)';
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 3.2, H);
+            ctx.lineTo(W / 2 - 0.8, 0);
+            ctx.lineTo(W / 2 + 0.8, 0);
+            ctx.lineTo(W / 2 + 3.2, H);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(14,34,10,0.35)';
+            ctx.lineWidth = 1.6;
+            [-5.5, 5.5].forEach(function (off) {
+              ctx.beginPath();
+              ctx.moveTo(W / 2 + off, H);
+              ctx.lineTo(W / 2 + off * 0.35, 0);
+              ctx.stroke();
+            });
+            var tex = new texMap.constructor(canvas);
+            tex.colorSpace = texMap.colorSpace;
+            tex.wrapS = 1001; // ClampToEdgeWrapping
+            tex.wrapT = 1001;
+            tex.magFilter = 1006; // LinearFilter
+            tex.minFilter = 1008; // LinearMipmapLinearFilter
+            tex.generateMipmaps = true;
+            tex.anisotropy = 8;
+            tex.needsUpdate = true;
+            return tex;
+          }
+          var bladeTex = makeBladeTexture();
+          var noiseTex = window.__skyGrassNoiseTex
+            ? window.__skyGrassNoiseTex(texMap) : texMap;
+          var timeUniform = diag.timeUniform || { value: 0 };
+
+          function makeMaterial(band) {
+            return new ShaderMaterial({
+              uniforms: {
+                uTime: timeUniform,
+                uBladeTex: { value: bladeTex },
+                uGrassNoise: { value: noiseTex },
+                uTerrainMap: { value: diag.terrainLookup },
+                uBandIn: { value: band[0] },
+                uBandInEnd: { value: band[1] },
+                uBandOut: { value: band[2] },
+                uBandOutEnd: { value: band[3] },
+                uSunDir: { value: new Vector3(0.48, 0.36, -0.8).normalize() },
+                fogColor: { value: new Color(0xbdd8ee) },
+                fogDensity: { value: 0.0025 },
+              },
+              fog: true,
+              side: 2, // DoubleSide
+              transparent: false,
+              depthWrite: true,
+              vertexShader: [
+                'uniform float uTime;',
+                'uniform sampler2D uTerrainMap;',
+                'uniform sampler2D uGrassNoise;',
+                'uniform float uBandIn;',
+                'uniform float uBandInEnd;',
+                'uniform float uBandOut;',
+                'uniform float uBandOutEnd;',
+                'varying vec2 vUv;',
+                'varying vec4 vTint;',
+                'varying vec3 vNormal;',
+                'varying vec3 vViewDir;',
+                'varying vec4 vLight;',
+                'varying float vClump;',
+                'varying vec3 vSeed;',
+                'varying float vDist;',
+                '#include <fog_pars_vertex>',
+                'float bladeHash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
+                'float fastSin(float x){ float t=fract(x*0.15915494)*2.0-1.0; return 4.0*t*(1.0-abs(t)); }',
+                'void main(){',
+                '  vUv = uv;',
+                '  vec3 rootLocal = instanceMatrix[3].xyz;',
+                '  vec4 rootWorld4 = modelMatrix * vec4(rootLocal, 1.0);',
+                '  vec2 root = rootWorld4.xz;',
+                '  float th = bladeHash(modelMatrix[3].xz * 0.2);',
+                '  float s0 = fract(instanceMatrix[0][0] + th);',
+                '  float s1 = fract(instanceMatrix[1][1] + th * 7.13);',
+                '  float s2 = fract(instanceMatrix[2][2] + th * 3.71);',
+                // Extra per-blade seeds in the unused off-diagonal
+                // slots: s3 condition, s4 bend/snap, s5 width/light.
+                '  float s3 = fract(instanceMatrix[0][1] + th * 5.39);',
+                '  float s4 = fract(instanceMatrix[1][0] + th * 9.17);',
+                '  float s5 = fract(instanceMatrix[2][0] + th * 4.63);',
+                '  float dist = length(cameraPosition.xz - root);',
+                '  vDist = dist; vSeed = vec3(s0, s1, s2);',
+                '  vec3 wp = vec3(root.x, -10.0, root.y);',
+                '  vTint = vec4(1.0); vNormal = vec3(0.0, 1.0, 0.0); vClump = 0.5; vViewDir = vec3(0.0, 0.0, 1.0); vLight = vec4(1.0, 0.0, 0.0, 0.0);',
+                // Band + map-edge cull BEFORE any texture fetch.
+                '  bool cull = dist > uBandOutEnd + 3.0 || dist < uBandIn - 3.0 || abs(root.x) > 61.5 || abs(root.y) > 61.5;',
+                '  if (!cull) {',
+                '    vec2 tUv = clamp(root * 0.00806452 + 0.5, 0.001, 0.999);',
+                '    vec3 tInfo = texture2D(uTerrainMap, tUv).rgb;',
+                '    float water = clamp((tInfo.g + 0.04) * 8.33, 0.0, 1.0);',
+                // Per-blade staggered band grow/shrink: ring
+                // handoffs dissolve blade by blade, no ring edge.
+                '    float fadeIn = smoothstep(uBandIn, uBandInEnd, dist + (s1 - 0.5) * (uBandInEnd - uBandIn) * 0.8);',
+                '    float fadeOut = 1.0 - smoothstep(uBandOut, uBandOutEnd, dist + (s2 - 0.5) * (uBandOutEnd - uBandOut) * 0.8);',
+                '    float shrink = min(fadeIn, fadeOut) * water;',
+                '    if (shrink < 0.03) { cull = true; } else {',
+                '      vec3 noiseTex = texture2D(uGrassNoise, root * 0.041).rgb;',
+                '      float clump = noiseTex.r * 0.62 + noiseTex.g * 0.38;',
+                '      vClump = clump;',
+                // Dead-grass condition channel: per-blade seed +
+                // dry-patch noise, so dead/yellow cluster where
+                // the sward is sparse instead of salting evenly.
+                '      float dryPatch = (1.0 - clamp((noiseTex.r - 0.22) * 2.5, 0.0, 1.0)) * 0.62 + (1.0 - clamp((noiseTex.g - 0.30) * 2.5, 0.0, 1.0)) * 0.38;',
+                '      float cond = s3 * 0.56 + dryPatch * 0.58 - 0.02 + (noiseTex.b - 0.5) * 0.10;',
+                '      float dead = smoothstep(0.62, 0.84, cond);',
+                '      float yellow = smoothstep(0.38, 0.68, cond) * (1.0 - dead * 0.55);',
+                '      float snap = clamp((s4 - 0.80) * 7.69, 0.0, 1.0);',
+                '      float farMute = clamp((dist - 12.0) * 0.0357, 0.0, 1.0);',
+                // Length/width randomized hard, skewed like real
+                // grass: most blades short/thin, a few tall/broad.
+                // Mean height/width ~0.54m / ~0.05m: strips must
+                // stand clear of the baked lawn texture and read
+                // as 3D grass at the default view, not flat cut
+                // grass. Same instances/verts; dead blades shrink.
+                '      float lenVar = 0.40 + s1 * sqrt(s1) * 1.12;',
+                '      float widVar = 0.36 + s5 * (0.72 + 0.28 * s5) * 1.42;',
+                // Height grows gently with distance (far blade =
+                // clump silhouette), width grows ~linearly so
+                // screen coverage holds as density thins ~1/d2.
+                '      float height = 0.64 * lenVar * (0.82 + clump * 0.36) * (1.0 - dead * 0.38 - snap * 0.22 * (1.0 - farMute * 0.5)) * mix(0.4, 1.0, shrink) * min(1.45, 1.0 + max(0.0, dist - 10.0) * 0.011);',
+                '      float width = 0.050 * widVar * (1.0 - dead * 0.32) * min(9.5, 1.0 + max(0.0, dist - 6.0) * 0.175) * mix(0.55, 1.0, shrink);',
+                // vSeed repacked: dead, yellow, SSS/light seed
+                // (thin blades transmit most). vTint.w = snap.
+                '      float lightSeed = clamp(1.15 - widVar * 0.55 + (fract(s5 * 7.77 + s3 * 2.9) - 0.5) * 0.5, 0.0, 1.0);',
+                '      float deadM = dead * mix(1.0, 0.78, farMute);',
+                '      float yellowM = yellow * mix(1.0, 0.85, farMute);',
+                '      vSeed = vec3(deadM, yellowM, clamp(yellowM + deadM, 0.0, 1.0));',
+                '      float aoBlade = (1.14 - 0.36 * clump) * (0.66 + 0.60 * fract(s5 * 7.31 + s3 * 3.17));',
+                '      float sssAmt = (0.35 + lightSeed * 1.15) * (1.0 - dead * 0.88) * (1.0 - yellow * 0.30);',
+                '      float sheenAmt = (0.30 + fract(lightSeed * 3.7 + s2)) * (1.0 - dead * 0.85) * (1.0 - snap * 0.45);',
+                '      float dirtAmt = (0.45 + 0.75 * fract(lightSeed * 7.31 + dead * 3.17)) * (0.70 + 0.65 * dead + 0.35 * yellow);',
+                '      vLight = vec4(aoBlade, sssAmt, sheenAmt, dirtAmt);',
+                '      float tintPick = clamp(clump * 0.66 + s2 * 0.52 + noiseTex.b * 0.22 - 0.20, 0.0, 1.0);',
+                '      vec3 deepGreen = vec3(0.44, 0.70, 0.34);',
+                '      vec3 richGreen = vec3(0.88, 1.00, 0.58);',
+                '      vec3 sunlitGreen = vec3(1.18, 1.14, 0.62);',
+                '      vec3 tint = mix(mix(deepGreen, richGreen, clamp(tintPick * 2.0, 0.0, 1.0)), sunlitGreen, clamp(tintPick * 2.0 - 1.0, 0.0, 1.0));',
+                '      vTint = vec4(tint * (0.84 + fract(s2 * 9.31 + s5 * 3.7) * 0.55), snap);',
+                '      float yaw = s0 * 6.28318;',
+                '      vec2 facing = vec2(fastSin(yaw), fastSin(yaw + 1.5708));',
+                '      vec2 across = vec2(facing.y, -facing.x);',
+                // Bent/snapped: bend tail is long, snapped blades
+                // kink over near the tip and droop; dead droop
+                // too. Muted with distance (far blade = clump).
+                '      float bendAmt = (0.04 + s4 * s4 * 0.88 + dead * 0.34 + yellow * 0.10) * mix(1.0, 0.55, farMute);',
+                '      float droop = (snap * (0.38 + 0.30 * s2) + dead * 0.16) * mix(1.0, 0.45, farMute);',
+                '      float hFrac = uv.y;',
+                '      float bendCurve = hFrac * hFrac * (0.65 + 0.7 * snap * hFrac);',
+                '      vec2 bendDir = facing + across * ((s3 - 0.5) * 1.1);',
+                // Twist up the blade + variable fold depth, so
+                // surfaces stop catching light identically.
+                '      vec2 twistAcross = across + facing * ((s5 - 0.5) * 1.5 * hFrac);',
+                '      vec2 xz = root + twistAcross * (position.x * width) + facing * (position.z * width * (0.35 + s5 * 1.4)) + bendDir * (bendCurve * bendAmt * height) + across * ((s2 - 0.5) * 1.6 * width * hFrac * hFrac);',
+                '      float topThird = clamp((hFrac - 0.62) * 2.63, 0.0, 1.0);',
+                '      topThird *= topThird;',
+                '      xz += (facing * (s0 - 0.5) + across * (s2 - 0.5)) * (0.02 + s0 * 0.14) * topThird;',
+                // Wind, top third only, same gust family as before;
+                // fades past 24m where sway is sub-pixel.
+                '      float windFade = 1.0 - smoothstep(24.0, 40.0, dist) * 0.75;',
+                '      float w1 = fastSin(root.x * 0.42 + root.y * 0.30 + uTime * 1.65 + s0 * 2.2);',
+                '      float w2 = fastSin(root.x * 0.95 - root.y * 0.72 + uTime * 2.55 + s0 * 4.1);',
+                '      float gust = (w1 * 0.65 + w2 * 0.35) * 0.075 * 0.92 * topThird * (0.75 + clump * 0.5) * windFade * (0.75 + 0.35 * lenVar) * (1.18 - dead * 0.55 - snap * 0.35);',
+                '      xz += vec2(gust * 0.88, gust * 0.48);',
+                '      float y = tInfo.r - 0.02 + hFrac * height * (1.0 - droop * hFrac - 0.10 * bendAmt * hFrac) - abs(gust) * 0.14;',
+                '      wp = vec3(xz.x, y, xz.y);',
+                '      float sideSign = sign(position.x);',
+                // Per-blade normal tilt: ambient/sun/SSS response
+                // differs blade to blade, killing the plastic
+                // identical-surface read.
+                '      vec2 nXz = facing * (0.62 + (s4 - 0.5) * 0.7) + across * (sideSign * 0.48 + (s3 - 0.5) * 0.8);',
+                '      vNormal = vec3(nXz.x, 0.40 + s5 * 0.60, nXz.y);',
+                '      vViewDir = normalize(cameraPosition - vec3(root.x, tInfo.r + height * 0.55, root.y));',
+                '    }',
+                '  }',
+                '  vec4 mvPosition = viewMatrix * vec4(wp, 1.0);',
+                '  gl_Position = (cull || mvPosition.z > 3.0) ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mvPosition;',
+                '  #include <fog_vertex>',
+                '}',
+              ].join('\n'),
+              fragmentShader: [
+                'uniform vec3 uSunDir;',
+                'uniform sampler2D uBladeTex;',
+                'varying vec2 vUv;',
+                'varying vec4 vTint;',
+                'varying vec3 vNormal;',
+                'varying vec3 vViewDir;',
+                'varying float vClump;',
+                'varying vec3 vSeed;',
+                'varying vec4 vLight;',
+                'varying float vDist;',
+                '#include <fog_pars_fragment>',
+                'void main(){',
+                // Painted texture near; detail fades to the mean
+                // gradient by ~7m and the fetch is skipped past
+                // 7.5m entirely (mid/far blades are clump
+                // silhouettes — veins there only shimmer).
+                '  float across01 = abs(vUv.x * 2.0 - 1.0);',
+                '  vec3 meanCol = mix(vec3(0.026, 0.052, 0.010), vec3(0.115, 0.27, 0.045), vUv.y * (1.12 - 0.12 * vUv.y));',
+                '  vec3 albedo;',
+                '  if (vDist < 7.5) {',
+                '    vec3 tex = texture2D(uBladeTex, vUv).rgb;',
+                '    float detail = 1.0 - clamp((vDist - 2.5) * 0.222, 0.0, 1.0);',
+                '    albedo = mix(meanCol, tex, 0.42 + 0.58 * detail) * vTint.rgb;',
+                '  } else {',
+                '    albedo = meanCol * vTint.rgb;',
+                '  }',
+                // Far tone-match toward the baked ground far blend
+                // (deep, slightly desaturated) so blade clumps and
+                // ground read as one sward to the horizon.
+                '  albedo *= mix(vec3(1.0), vec3(0.80, 0.92, 0.70), clamp((vDist - 24.0) * 0.0357, 0.0, 1.0) * 0.6);',
+                // Dead/yellow/dirt/broken-tip tint channel.
+                // Muted with distance so far clump-blades read
+                // as dry patches, not straw confetti.
+                '  float dead = vSeed.x;',
+                '  float yellow = vSeed.y;',
+                '  vec3 yellowCol = vec3(0.19, 0.185, 0.035) * (0.55 + 0.65 * vUv.y);',
+                '  albedo = mix(albedo, yellowCol, yellow * clamp((vUv.y - 0.08) * 1.09, 0.0, 1.0) * 0.78);',
+                '  vec3 straw = vec3(0.42, 0.32, 0.14) * (0.55 + 0.70 * vUv.y);',
+                '  albedo = mix(albedo, straw, dead * (0.55 + 0.45 * vUv.y));',
+                '  float tipDry = clamp(vTint.w + (1.0 - vClump) * 0.45, 0.0, 1.0) * clamp((vUv.y - 0.66) * 2.94, 0.0, 1.0);',
+                '  albedo = mix(albedo, vec3(0.40, 0.32, 0.14), tipDry * 0.62);',
+                '  float dirt = (1.0 - clamp(vUv.y * 3.33, 0.0, 1.0)) * vLight.w;',
+                '  albedo = mix(albedo, vec3(0.090, 0.062, 0.030), clamp(dirt, 0.0, 1.0) * 0.82);',
+                '  vec3 col = albedo * (0.88 + 0.24 * (1.0 - across01));',
+                '  vec3 n = vNormal;',
+                '  if (!gl_FrontFacing) n = -n;',
+                // Ambient pass: hemisphere sky/ground bounce x
+                // AO (base + clump density + per-blade), wrapped
+                // sun on top. Shadow side rolls into cool ambient
+                // instead of one flat plastic tone.
+                '  float wrap = clamp((dot(n, uSunDir) + 0.6) / 1.6, 0.0, 1.0);',
+                '  float aoBase = mix(0.22, 1.0, clamp(vUv.y * 2.22, 0.0, 1.0));',
+                '  float ao = aoBase * vLight.x;',
+                '  vec3 ambient = mix(vec3(0.13, 0.15, 0.075), vec3(0.26, 0.36, 0.46), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));',
+                '  ambient += vec3(0.09, 0.065, 0.028) * (1.0 - vUv.y);',
+                '  col *= ambient * ao * 1.50 + vec3(1.28, 1.24, 1.06) * wrap * (0.60 + 0.40 * wrap) * (0.42 + 0.58 * ao);',
+                '  vec3 viewDir = vViewDir;',
+                // SSS per blade: thin blades transmit most, dead
+                // blades ~none, yellowed transmit warmer.
+                '  float backRaw = clamp(dot(viewDir, -uSunDir), 0.0, 1.0);',
+                '  float back = backRaw * backRaw * (0.30 + 0.70 * backRaw);',
+                '  float thin = clamp(across01 * 0.40 + vUv.y * 0.65, 0.0, 1.0);',
+                '  vec3 transmit = mix(vec3(0.125, 0.225, 0.038), vec3(0.21, 0.165, 0.038), vSeed.z);',
+                '  col += transmit * back * (0.30 + 0.70 * thin) * (0.55 + 0.45 * vClump) * vLight.y * aoBase;',
+                '  if (vDist < 22.0) {',
+                '    float through = clamp(-dot(n, uSunDir), 0.0, 1.0);',
+                '    col += transmit * 0.70 * through * through * vUv.y * vLight.y * aoBase;',
+                '    vec3 halfDir = normalize(viewDir + uSunDir);',
+                '    float sh = clamp(dot(n, halfDir), 0.0, 1.0);',
+                '    float sh2 = sh * sh; float sh4 = sh2 * sh2; float sh8 = sh4 * sh4;',
+                '    float sheen = sh8 * sh8 * sh8 * sh4;',
+                '    col += vec3(0.032, 0.040, 0.026) * sheen * clamp((vUv.y - 0.25) * 1.33, 0.0, 1.0) * vLight.z;',
+                '  }',
+                '  float bladeLum = dot(col, vec3(0.299, 0.587, 0.114));',
+                '  col = mix(col, vec3(bladeLum), 0.10);',
+                '  gl_FragColor = vec4(col, 1.0);',
+                '  #include <tonemapping_fragment>',
+                '  #include <colorspace_fragment>',
+                '  #include <fog_fragment>',
+                '}',
+              ].join('\n'),
+            });
+          }
+
+          // Blade shadow depth: near ring + trunk clumps cast
+          // real shadows (onto the stone block's front face, trunk
+          // bases, pond rocks) via a depth material replaying the
+          // same per-blade transform -- the seed-packed
+          // instanceMatrix cannot go through the default depth
+          // path. No camera band cull here (in the shadow pass
+          // cameraPosition is the sun camera, ~42m out, which
+          // would cull every blade); near tiles follow the camera
+          // and the shadow camera frustum culls the rest. Shadow
+          // map refreshes every 12 frames @Q0, so the cost is
+          // amortized; mid/far rings never cast.
+          function makeDepthMaterial() {
+            return new ShaderMaterial({
+              uniforms: {
+                uTime: timeUniform,
+                uGrassNoise: { value: noiseTex },
+                uTerrainMap: { value: diag.terrainLookup },
+              },
+              side: 2, // DoubleSide
+              vertexShader: [
+                'uniform float uTime;',
+                'uniform sampler2D uTerrainMap;',
+                'uniform sampler2D uGrassNoise;',
+                'float bladeHash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
+                'float fastSin(float x){ float t=fract(x*0.15915494)*2.0-1.0; return 4.0*t*(1.0-abs(t)); }',
+                'void main(){',
+                '  vec3 rootLocal = instanceMatrix[3].xyz;',
+                '  vec4 rootWorld4 = modelMatrix * vec4(rootLocal, 1.0);',
+                '  vec2 root = rootWorld4.xz;',
+                '  float th = bladeHash(modelMatrix[3].xz * 0.2);',
+                '  float s0 = fract(instanceMatrix[0][0] + th);',
+                '  float s1 = fract(instanceMatrix[1][1] + th * 7.13);',
+                '  float s2 = fract(instanceMatrix[2][2] + th * 3.71);',
+                '  float s3 = fract(instanceMatrix[0][1] + th * 5.39);',
+                '  float s4 = fract(instanceMatrix[1][0] + th * 9.17);',
+                '  float s5 = fract(instanceMatrix[2][0] + th * 4.63);',
+                '  vec3 wp = vec3(root.x, -10.0, root.y);',
+                '  bool cull = abs(root.x) > 61.5 || abs(root.y) > 61.5;',
+                '  if (!cull) {',
+                '    vec2 tUv = clamp(root * 0.00806452 + 0.5, 0.001, 0.999);',
+                '    vec3 tInfo = texture2D(uTerrainMap, tUv).rgb;',
+                '    float water = clamp((tInfo.g + 0.04) * 8.33, 0.0, 1.0);',
+                '    vec3 noiseTex = texture2D(uGrassNoise, root * 0.041).rgb;',
+                '    float clump = noiseTex.r * 0.62 + noiseTex.g * 0.38;',
+                '    float dryPatch = (1.0 - clamp((noiseTex.r - 0.22) * 2.5, 0.0, 1.0)) * 0.62 + (1.0 - clamp((noiseTex.g - 0.30) * 2.5, 0.0, 1.0)) * 0.38;',
+                '    float cond = s3 * 0.56 + dryPatch * 0.58 - 0.02 + (noiseTex.b - 0.5) * 0.10;',
+                '    float dead = smoothstep(0.62, 0.84, cond);',
+                '    float yellow = smoothstep(0.38, 0.68, cond) * (1.0 - dead * 0.55);',
+                '    float snap = clamp((s4 - 0.80) * 7.69, 0.0, 1.0);',
+                '    float lenVar = 0.40 + s1 * sqrt(s1) * 1.12;',
+                '    float widVar = 0.36 + s5 * (0.72 + 0.28 * s5) * 1.42;',
+                '    float height = 0.64 * lenVar * (0.82 + clump * 0.36) * (1.0 - dead * 0.38 - snap * 0.22) * mix(0.4, 1.0, water);',
+                '    float width = 0.050 * widVar * (1.0 - dead * 0.32);',
+                '    float yaw = s0 * 6.28318;',
+                '    vec2 facing = vec2(fastSin(yaw), fastSin(yaw + 1.5708));',
+                '    vec2 across = vec2(facing.y, -facing.x);',
+                '    float bendAmt = 0.04 + s4 * s4 * 0.88 + dead * 0.34 + yellow * 0.10;',
+                '    float droop = snap * (0.38 + 0.30 * s2) + dead * 0.16;',
+                '    float hFrac = uv.y;',
+                '    float bendCurve = hFrac * hFrac * (0.65 + 0.7 * snap * hFrac);',
+                '    vec2 bendDir = facing + across * ((s3 - 0.5) * 1.1);',
+                '    vec2 twistAcross = across + facing * ((s5 - 0.5) * 1.5 * hFrac);',
+                '    vec2 xz = root + twistAcross * (position.x * width) + facing * (position.z * width * (0.35 + s5 * 1.4)) + bendDir * (bendCurve * bendAmt * height) + across * ((s2 - 0.5) * 1.6 * width * hFrac * hFrac);',
+                '    float topThird = clamp((hFrac - 0.62) * 2.63, 0.0, 1.0);',
+                '    topThird *= topThird;',
+                '    xz += (facing * (s0 - 0.5) + across * (s2 - 0.5)) * (0.02 + s0 * 0.14) * topThird;',
+                '    float w1 = fastSin(root.x * 0.42 + root.y * 0.30 + uTime * 1.65 + s0 * 2.2);',
+                '    float w2 = fastSin(root.x * 0.95 - root.y * 0.72 + uTime * 2.55 + s0 * 4.1);',
+                '    float gust = (w1 * 0.65 + w2 * 0.35) * 0.075 * 0.92 * topThird * (0.75 + clump * 0.5) * (0.75 + 0.35 * lenVar) * (1.18 - dead * 0.55 - snap * 0.35);',
+                '    xz += vec2(gust * 0.88, gust * 0.48);',
+                '    float y = tInfo.r - 0.02 + hFrac * height * (1.0 - droop * hFrac - 0.10 * bendAmt * hFrac) - abs(gust) * 0.14;',
+                '    wp = vec3(xz.x, y, xz.y);',
+                '  }',
+                '  gl_Position = cull ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(wp, 1.0);',
+                '}',
+              ].join('\n'),
+              fragmentShader: 'void main(){ gl_FragColor = vec4(1.0); }',
+            });
+          }
+          var bladeDepthMaterial = makeDepthMaterial();
+
+          // Baked slot pattern per ring (once), shuffled so count
+          // LOD thins evenly. Near: clump-fanned blades. Mid/far:
+          // jittered grid (clump noise still drives height/tint,
+          // so patchiness reads without density holes).
+          function makeSlots(cfg, seed) {
+            var rand = rng(seed);
+            var slots = [];
+            if (cfg.clumps) {
+              for (var cx = 0; cx < cfg.clumps; cx++) {
+                for (var cz = 0; cz < cfg.clumps; cz++) {
+                  var gx = ((cx + 0.5) / cfg.clumps - 0.5) * cfg.tile +
+                    (rand() - 0.5) * (cfg.tile / cfg.clumps) * 0.8;
+                  var gz = ((cz + 0.5) / cfg.clumps - 0.5) * cfg.tile +
+                    (rand() - 0.5) * (cfg.tile / cfg.clumps) * 0.8;
+                  for (var b = 0; b < cfg.perClump; b++) {
+                    if (b >= 7) {
+                      // Strays between clumps: fill the holes
+                      // the clump fan leaves, same slot count.
+                      slots.push({
+                        x: gx + (rand() - 0.5) *
+                          (cfg.tile / cfg.clumps) * 0.95,
+                        z: gz + (rand() - 0.5) *
+                          (cfg.tile / cfg.clumps) * 0.95,
+                        s0: rand(), s1: rand(), s2: rand(),
+                        s3: rand(), s4: rand(), s5: rand(),
+                      });
+                      continue;
+                    }
+                    var a = rand() * Math.PI * 2;
+                    var r = Math.sqrt(rand()) * 0.085;
+                    slots.push({
+                      x: gx + Math.cos(a) * r, z: gz + Math.sin(a) * r,
+                      s0: rand(), s1: rand(), s2: rand(),
+                      s3: rand(), s4: rand(), s5: rand(),
+                    });
+                  }
+                }
+              }
+            } else {
+              var cell = cfg.tile / cfg.grid;
+              for (var ix = 0; ix < cfg.grid; ix++) {
+                for (var iz = 0; iz < cfg.grid; iz++) {
+                  slots.push({
+                    x: ((ix + 0.5) / cfg.grid - 0.5) * cfg.tile +
+                      (rand() - 0.5) * cell * 0.9,
+                    z: ((iz + 0.5) / cfg.grid - 0.5) * cfg.tile +
+                      (rand() - 0.5) * cell * 0.9,
+                    s0: rand(), s1: rand(), s2: rand(),
+                    s3: rand(), s4: rand(), s5: rand(),
+                  });
+                }
+              }
+            }
+            for (var s = slots.length - 1; s > 0; s--) {
+              var j = Math.floor(rand() * (s + 1));
+              var tmp = slots[s]; slots[s] = slots[j]; slots[j] = tmp;
+            }
+            return slots;
+          }
+
+          group = new Group();
+          group.name = 'GrassBlades3D';
+          group.visible = false;
+          diag.grassGroup.add(group);
+          rings = RINGS.map(function (cfg, ri) {
+            var slots = makeSlots(cfg, 20261217 + ri * 7919);
+            var cap = slots.length;
+            var material = makeMaterial(cfg.band);
+            var ring = { cfg: cfg, cap: cap, tiles: [], queue: [] };
+            for (var i = 0; i < cfg.n * cfg.n; i++) {
+              var mesh = new InstancedMesh(geo, material, cap);
+              mesh.name = 'GrassBlade_' + cfg.name + '_' + i;
+              mesh.matrixAutoUpdate = false;
+              mesh.castShadow = cfg.name === 'near';
+              if (mesh.castShadow) {
+                mesh.customDepthMaterial = bladeDepthMaterial;
+              }
+              mesh.receiveShadow = false;
+              mesh.renderOrder = 10;
+              mesh.userData.nonPickable = true;
+              if (Sphere) {
+                mesh.boundingSphere = new Sphere(
+                  new Vector3(0, 0.3, 0), cfg.tile * 0.72 + 1);
+              }
+              var arr = mesh.instanceMatrix.array;
+              for (var n = 0; n < cap; n++) {
+                var slot = slots[n], o = n * 16;
+                // Diagonal = s0/s1/s2, off-diagonal s3/s4/s5
+                // (condition / bend-snap / width-light seeds).
+                arr[o] = slot.s0; arr[o + 1] = slot.s3; arr[o + 2] = 0; arr[o + 3] = 0;
+                arr[o + 4] = slot.s4; arr[o + 5] = slot.s1; arr[o + 6] = 0; arr[o + 7] = 0;
+                arr[o + 8] = slot.s5; arr[o + 9] = 0; arr[o + 10] = slot.s2; arr[o + 11] = 0;
+                arr[o + 12] = slot.x; arr[o + 13] = 0; arr[o + 14] = slot.z; arr[o + 15] = 1;
+              }
+              mesh.instanceMatrix.needsUpdate = true;
+              group.add(mesh);
+              ring.tiles.push({ mesh: mesh, tx: null, tz: null, ring: ring });
+            }
+            state.rings[cfg.name] = { tiles: ring.tiles.length, cap: cap,
+              submitted: 0 };
+            return ring;
+          });
+          state.tiles = rings.reduce(function (a, r) {
+            return a + r.tiles.length;
+          }, 0);
+          // Day-1 trunk grounding: taller grass clumps scattered
+          // tightly around every Meadow tree base (positions from
+          // the flora builder), same blade geometry/shader/material
+          // family as the rings -- one extra instanced draw, vertex
+          // band-culled past ~40m, deep-green healthy seeds so the
+          // clumps read as shadowed grass hugging the bark and hide
+          // the trunk/ground intersection seam.
+          var treePos = window.__SKY_TREE_POSITIONS__ || [];
+          if (treePos.length) {
+            var perTree = 112;
+            var clumpCount = treePos.length * perTree;
+            var clumpMesh = new InstancedMesh(
+              geo, makeMaterial([0, 0.01, 26, 40]), clumpCount);
+            clumpMesh.name = 'GrassTrunkClumps';
+            clumpMesh.matrixAutoUpdate = false;
+            clumpMesh.castShadow = true;
+            clumpMesh.customDepthMaterial = bladeDepthMaterial;
+            clumpMesh.receiveShadow = false;
+            clumpMesh.renderOrder = 10;
+            clumpMesh.userData.nonPickable = true;
+            clumpMesh.frustumCulled = false;
+            var crand = rng(20261219);
+            var carr = clumpMesh.instanceMatrix.array;
+            var ci = 0;
+            treePos.forEach(function (tp) {
+              for (var b = 0; b < perTree; b++, ci++) {
+                var ang = crand() * Math.PI * 2;
+                var rad = 0.16 + Math.pow(crand(), 1.5) * 0.88;
+                var o = ci * 16;
+                carr[o] = crand();
+                carr[o + 1] = 0.12 + crand() * 0.42;
+                carr[o + 2] = 0; carr[o + 3] = 0;
+                carr[o + 4] = crand() * 0.72;
+                carr[o + 5] = 0.88 + crand() * 0.12;
+                carr[o + 6] = 0; carr[o + 7] = 0;
+                carr[o + 8] = 0.45 + crand() * 0.55;
+                carr[o + 9] = 0;
+                carr[o + 10] = crand() * 0.55;
+                carr[o + 11] = 0;
+                carr[o + 12] = tp.x + Math.cos(ang) * rad;
+                carr[o + 13] = 0;
+                carr[o + 14] = tp.z + Math.sin(ang) * rad;
+                carr[o + 15] = 1;
+              }
+            });
+            clumpMesh.instanceMatrix.needsUpdate = true;
+            group.add(clumpMesh);
+            trunkClumpBlades = clumpCount;
+            state.trunkClumps = clumpCount;
+          }
+          return true;
+        }
+
+        function placeTile(tile, tx, tz) {
+          var TILE = tile.ring.cfg.tile;
+          tile.tx = tx; tile.tz = tz;
+          var h = tileHash(tx * 3 + TILE, tz * 5 - TILE);
+          tile.mesh.position.set((tx + 0.5) * TILE, 0, (tz + 0.5) * TILE);
+          tile.mesh.rotation.y = Math.floor(h * 4) * Math.PI / 2;
+          tile.mesh.scale.x = h > 0.5 ? -1 : 1;
+          tile.mesh.updateMatrix();
+          state.recycled++;
+        }
+
+        function syncRing(ring, cam, snap) {
+          var cfg = ring.cfg, TILE = cfg.tile, half = (cfg.n - 1) / 2;
+          var ctx = Math.floor(cam.position.x / TILE);
+          var ctz = Math.floor(cam.position.z / TILE);
+          var want = [];
+          for (var i = -half; i <= half; i++) {
+            for (var j = -half; j <= half; j++) want.push([ctx + i, ctz + j]);
+          }
+          var covered = {};
+          ring.tiles.forEach(function (t) {
+            if (t.tx !== null) covered[t.tx + ',' + t.tz] = t;
+          });
+          var missing = want.filter(function (w) {
+            return !covered[w[0] + ',' + w[1]];
+          });
+          if (!missing.length) { ring.queue.length = 0; return; }
+          var wantSet = {};
+          want.forEach(function (w) { wantSet[w[0] + ',' + w[1]] = 1; });
+          var spare = ring.tiles.filter(function (t) {
+            return t.tx === null || !wantSet[t.tx + ',' + t.tz];
+          });
+          // Nearest missing first: the queued remainder is always
+          // the farthest tiles, past/near the band fade, so a
+          // not-yet-moved tile cannot pop in view.
+          missing.sort(function (a, b) {
+            var da = Math.hypot((a[0] + 0.5) * TILE - cam.position.x,
+              (a[1] + 0.5) * TILE - cam.position.z);
+            var db = Math.hypot((b[0] + 0.5) * TILE - cam.position.x,
+              (b[1] + 0.5) * TILE - cam.position.z);
+            return da - db;
+          });
+          ring.queue = missing.map(function (w, i) {
+            return { tile: spare[i], tx: w[0], tz: w[1] };
+          }).filter(function (q) { return q.tile; });
+          if (snap || ring.queue.length > 10) {
+            ring.queue.forEach(function (q) { placeTile(q.tile, q.tx, q.tz); });
+            ring.queue.length = 0;
+          }
+        }
+
+        function inBladeScene() {
+          var sc = window.__SKY_ACTIVE_SCENE__;
+          return sc === 'meadow' || sc === 'grass';
+        }
+        function applyVisibility() {
+          if (!group) return;
+          var flags = window.__SKY_DIAG_FLAGS__;
+          group.visible = built &&
+            inBladeScene() &&
+            !(flags && (flags.blades3d || flags.grass));
+        }
+        // Bench-exact visibility: chained into the per-frame scene
+        // apply (runs after env update, before the main render),
+        // so the '3D blades off' phase hides all grass that frame.
+        if (window.__SKY_SCENE_APPLY__ &&
+            !window.__SKY_SCENE_APPLY__.__skyBlades) {
+          var origApply = window.__SKY_SCENE_APPLY__;
+          var wrapped = function (d, flags) {
+            origApply(d, flags);
+            applyVisibility();
+          };
+          wrapped.__skyBlades = true;
+          window.__SKY_SCENE_APPLY__ = wrapped;
+        }
+
+        function tick() {
+          requestAnimationFrame(tick);
+          if (!built) return;
+          applyVisibility();
+          if (!inBladeScene()) {
+            lastCam = null; // re-entry snaps the rings once
+            return;
+          }
+          var cam = window.__SKY_CAMERA__;
+          if (!cam || !group) return;
+          var snap = !lastCam ||
+            Math.hypot(cam.position.x - lastCam.x,
+              cam.position.z - lastCam.z) > 12;
+          var st = window.__SKY_STATS__ || {};
+          var tier = typeof st.qualityTier === 'number' ? st.qualityTier : 0;
+          var tierKeep = TIER_KEEP[Math.max(0, Math.min(7, tier))] *
+            (state.software ? 0.16 : 1);
+          var vis = 0, submitted = 0, queued = 0;
+          rings.forEach(function (ring) {
+            syncRing(ring, cam, snap);
+            if (ring.queue.length) {
+              var q = ring.queue.shift(); // one slice per ring/frame
+              placeTile(q.tile, q.tx, q.tz);
+            }
+            queued += ring.queue.length;
+            var cfg = ring.cfg, TILE = cfg.tile, ringSubmitted = 0;
+            for (var i = 0; i < ring.tiles.length; i++) {
+              var t = ring.tiles[i];
+              if (t.tx === null) { t.mesh.visible = false; continue; }
+              var x0 = t.tx * TILE, z0 = t.tz * TILE;
+              // Tiles fully outside the authored map submit
+              // nothing (camera in the void = no grass cost).
+              if (x0 > 62 || x0 + TILE < -62 ||
+                  z0 > 62 || z0 + TILE < -62) {
+                t.mesh.visible = false;
+                continue;
+              }
+              var ex = Math.max(x0 - cam.position.x, 0,
+                cam.position.x - (x0 + TILE));
+              var ez = Math.max(z0 - cam.position.z, 0,
+                cam.position.z - (z0 + TILE));
+              var nd = Math.hypot(ex, ez);
+              var cd = Math.hypot(x0 + TILE / 2 - cam.position.x,
+                z0 + TILE / 2 - cam.position.z);
+              var keep = keepFor(cfg, cfg.keepMode === 'nd' ? nd : cd);
+              t.mesh.visible = keep > 0;
+              t.mesh.count = Math.max(1,
+                Math.round(ring.cap * keep * tierKeep));
+              if (t.mesh.visible) {
+                vis++;
+                ringSubmitted += t.mesh.count;
+              }
+            }
+            state.rings[cfg.name].submitted = ringSubmitted;
+            submitted += ringSubmitted;
+          });
+          state.queued = queued;
+          lastCam = { x: cam.position.x, z: cam.position.z };
+          state.visibleTiles = vis;
+          state.submittedBlades = submitted + trunkClumpBlades;
+          state.submittedTris = state.submittedBlades * 6;
+        }
+
+        // Lazy build once Meadow/Grass is active and an instanced
+        // mesh + a mapped texture exist to borrow constructors
+        // from (flora/tree GLBs provide both; Meadow is default).
+        var tries = 0;
+        var poll = setInterval(function () {
+          if (!inBladeScene()) return;
+          tries++;
+          try {
+            if (build()) {
+              built = true;
+              state.built = true;
+              clearInterval(poll);
+              var renderer = window.__SKY_RENDERER__;
+              if (renderer && renderer.shadowMap) {
+                renderer.shadowMap.needsUpdate = true;
+              }
+              if (window.console && console.info) {
+                console.info('[SkyAtmos] 3D blades built (ALL grass): ' +
+                  state.tiles + ' tiles, near/mid/far rings to ~54m, ' +
+                  'baked ground horizon only (Bench-gated)');
+              }
+              requestAnimationFrame(tick);
+            }
+          } catch (e) {
+            state.error = String(e && e.message || e);
+            if (window.console && console.warn) {
+              console.warn('[SkyAtmos] 3D blades build retrying:', e);
+            }
+          }
+          if (tries > 2400) clearInterval(poll); // ~10min in-scene: slow flora loads must not permanently kill the grass
+        }, 250);
+      })();
+    </script>
+    <script>
+      // Distant horizon backdrop: a faint, low-contrast treeline /
+      // rolling-hill silhouette tucked into the haze behind the
+      // ridge, so the grass line no longer ends cleanly at the
+      // authored map edge. Visual only -- NOT a map expansion: no
+      // terrain, collision, or objects exist out there; the ring
+      // (r=260m, inside the sky dome) follows the camera in XZ
+      // like the sky itself, so it can never be reached or
+      // entered, and the authored 124m terrain is unchanged.
+      // Two shader layers in one draw (~512 tris): a pale far
+      // hill line and a slightly darker bumpy treeline below it,
+      // both mostly haze colour, soft-edged (no hard cutout),
+      // dimming with cloud cover and fading out when the camera
+      // flies high. Meadow / Grass / Trees scenes only; the Sky
+      // test scene stays pure sky.
+      (function () {
+        var state = { built: false, error: null,
+          note: 'faint haze treeline+hill backdrop r260, camera-following, visual only (no map expand)' };
+        window.__SKY_HORIZON__ = state;
+        var mesh = null, uniforms = null;
+        function build() {
+          var env = window.__SKY_ENV__;
+          var scene = window.__SKY_SCENE__;
+          if (!env || !env.__diag || !scene) return false;
+          var diag = env.__diag;
+          if (!diag.sky || !diag.terrain) return false;
+          var ShaderMaterial = diag.sky.material.constructor;
+          var Mesh = diag.terrain.constructor;
+          var BufferGeometry = diag.terrain.geometry.constructor;
+          var BufferAttribute =
+            diag.terrain.geometry.getAttribute('position').constructor;
+          var SEG = 256, R = 260, Y0 = -8, Y1 = 22;
+          var pos = [], uv = [], idx = [];
+          for (var i = 0; i <= SEG; i++) {
+            var a = i / SEG * Math.PI * 2;
+            var x = Math.cos(a) * R, z = Math.sin(a) * R;
+            pos.push(x, Y0, z, x, Y1, z);
+            uv.push(i / SEG, 0, i / SEG, 1);
+            if (i < SEG) {
+              var b = i * 2;
+              idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+            }
+          }
+          var geo = new BufferGeometry();
+          geo.setAttribute('position',
+            new BufferAttribute(new Float32Array(pos), 3));
+          geo.setAttribute('uv',
+            new BufferAttribute(new Float32Array(uv), 2));
+          geo.setIndex(idx);
+          uniforms = {
+            uCover: { value: 0.4 },
+            uCamY: { value: 3 },
+          };
+          var mat = new ShaderMaterial({
+            uniforms: uniforms,
+            transparent: true,
+            depthWrite: false,
+            depthTest: true,
+            side: 2, // DoubleSide (viewed from inside)
+            vertexShader: [
+              'varying vec2 vDir;',
+              'varying float vY;',
+              'void main(){',
+              '  vDir = normalize(position.xz);',
+              '  vY = position.y;',
+              '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+              '}',
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uCover;',
+              'uniform float uCamY;',
+              'varying vec2 vDir;',
+              'varying float vY;',
+              'void main(){',
+              '  float ang = atan(vDir.y, vDir.x);',
+              // Rolling far hills: low integer frequencies wrap
+              // seamlessly around the ring.
+              '  float hill = 13.0 + sin(ang * 3.0 + 1.7) * 2.6 + sin(ang * 5.0 - 0.6) * 1.7 + sin(ang * 9.0 + 4.1) * 0.9 + sin(ang * 17.0 + 2.2) * 0.45;',
+              // Nearer treeline: lower, with canopy bumps.
+              '  float tree = 8.2 + sin(ang * 7.0 + 0.9) * 1.15 + sin(ang * 13.0 - 2.4) * 0.7 + sin(ang * 41.0 + 1.3) * 0.34 + sin(ang * 97.0) * 0.20 + sin(ang * 211.0 + 5.0) * 0.11;',
+              '  if (vY > hill + 0.8) discard;',
+              '  vec3 haze = vec3(0.46, 0.64, 0.82) * (1.0 - uCover * 0.22);',
+              '  vec3 farCol = mix(vec3(0.13, 0.20, 0.17), haze, 0.60);',
+              '  vec3 nearCol = mix(vec3(0.07, 0.13, 0.09), haze, 0.44);',
+              '  float aFar = 0.42 * (1.0 - smoothstep(hill - 0.9, hill + 0.5, vY));',
+              '  float aNear = 0.58 * (1.0 - smoothstep(tree - 0.55, tree + 0.35, vY));',
+              // Base dissolves into ground haze; whole backdrop
+              // fades when flying high above the meadow.
+              '  float baseFade = smoothstep(-7.0, 1.5, vY);',
+              '  float highFade = 1.0 - smoothstep(16.0, 42.0, uCamY);',
+              '  aFar *= baseFade * highFade;',
+              '  aNear *= baseFade * highFade;',
+              '  float a = aNear + aFar * (1.0 - aNear);',
+              '  if (a < 0.004) discard;',
+              '  vec3 col = (nearCol * aNear + farCol * aFar * (1.0 - aNear)) / max(a, 0.001);',
+              '  gl_FragColor = vec4(col, a);',
+              '  #include <tonemapping_fragment>',
+              '  #include <colorspace_fragment>',
+              '}',
+            ].join('\n'),
+          });
+          mesh = new Mesh(geo, mat);
+          mesh.name = 'HorizonTreelineBackdrop';
+          mesh.frustumCulled = false;
+          mesh.renderOrder = 2;
+          mesh.castShadow = false;
+          mesh.receiveShadow = false;
+          mesh.userData.nonPickable = true;
+          scene.add(mesh);
+          state.built = true;
+          return true;
+        }
+        function tick() {
+          requestAnimationFrame(tick);
+          if (!mesh) return;
+          var cam = window.__SKY_CAMERA__;
+          var sc = window.__SKY_ACTIVE_SCENE__ || 'meadow';
+          mesh.visible = sc === 'meadow' || sc === 'grass' ||
+            sc === 'trees';
+          if (!cam || !mesh.visible) return;
+          mesh.position.set(cam.position.x, 0, cam.position.z);
+          uniforms.uCamY.value = cam.position.y;
+          var pct = window.__SKY_CLOUD_COVER_PCT__;
+          uniforms.uCover.value =
+            typeof pct === 'number' ? pct / 100 : 0.4;
+        }
+        var tries = 0;
+        var poll = setInterval(function () {
+          tries++;
+          try {
+            if (build()) {
+              clearInterval(poll);
+              requestAnimationFrame(tick);
+            }
+          } catch (e) {
+            state.error = String(e && e.message || e);
+          }
+          if (tries > 2400) clearInterval(poll);
+        }, 250);
       })();
     </script>
     <script src="assets/app.js" onerror="window.__skyShowError && window.__skyShowError('The scene code (assets/app.js) failed to load. Check your connection and reload.')"></script>

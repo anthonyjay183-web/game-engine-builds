@@ -1,44 +1,44 @@
-# Sky Atmos Engine — project copy
+# Sky Atmos Engine — GitHub update package (2026-12-17)
 
-Extracted from `sky-atmos-engine-slim-v2.html` (60 FPS locked build) into normal project files for Google AI Studio import. No base64-embedded assets: models, JS, and CSS are separate files referenced relatively from `index.html`.
+Separate copy prepared for `anthonyjay183-web/game-engine-builds/sky-atmos-engine/`.
+The live Muse Space was not modified by packaging; replace the repo's
+`sky-atmos-engine/` folder contents with this folder to sync, then import
+from GitHub into Google AI Studio as before.
 
-## Layout
+## Credits (required)
 
-- `index.html` — editor page + inline scene scripts; references `assets/app.css`, `assets/app.js`, and preloads each model in `assets/models/`
-- `assets/app.js` — bundled scene/editor code (minified)
-- `assets/app.css` — editor stylesheet
-- `assets/models/*.glb` — 13 vegetation models (trees, LODs, fern, grass)
+"Realistic Trees Collection" (https://skfb.ly/pDzJR) by Jungle Jim is
+licensed under Creative Commons Attribution
+(http://creativecommons.org/licenses/by/4.0/).
 
-The model loader maps the app's original logical paths (e.g. `assets/trees/island_tree_01.glb`, kept in each preload link's `data-sky-asset`) to the real files under `assets/models/`.
+The 7 converted GLBs live in `assets/trees/realistic/` with
+`LICENSE-CREDIT.txt`; attribution is also shown in-scene (Trees & Leaves
+credit sign/chip + caption) and in `index.html`. Retain it wherever these
+models are used or redistributed.
 
-## Run locally
+## What's in this update (since slim v17 / commit 2dcbe59)
 
-Serve over HTTP (model fetch does not work reliably from `file://`):
+- Realistic Trees Collection (Jungle Jim, CC BY 4.0) test-scene lineup,
+  darker rich-green grade, derived PBR normal/roughness/AO, foliage SSS,
+  contact AO, soft shadows. Meadow promotion still gated on look
+  confirmation + Bench @ Q0.
+- All grass is textured 3D blades (near/mid/far eye-math rings,
+  tile-recycle): messy bent/snapped/dead/yellowing blades, dry tan/straw
+  mix + yellowed tips, anti-crisp desaturation/detail (no blur),
+  near-ring + trunk-clump blades cast real shadows.
+- Day-1 lighting: canopy/bush/fern warmth+brightness matched to grass,
+  hemisphere shadow lift, edge SSS/sky-bleed, per-cluster leaf variation,
+  aerial perspective 24-85m, procedural bark fissures, trunk root flare +
+  bottom-foot AO, taller trunk grass clumps.
+- Stone block: rounded bevel, edge wear, dirt/moss base gradient
+  (weathering shader now actually carried onto placed boxes).
+- Faint haze treeline/rolling-hill horizon backdrop (visual only;
+  authored 124m terrain unchanged, no map expansion).
+- Locked daytime sky untouched: slim v14 clouds, 0-100% cover slider,
+  gradient, sun.
 
-```bash
-python3 -m http.server 8000
-# open http://localhost:8000/
-```
+## Verification gate
 
-## Import into Google AI Studio
-
-Upload/import this zip as a project (files at zip root), or upload the folder contents keeping the `assets/` structure. Do not paste the old single-file HTML into chat — its base64 payload exceeds context limits. If AI Studio asks what to change, point it at `index.html` / `assets/app.js`; the `.glb` files are binary assets and should be kept as-is.
-
-## File sizes
-
-- `assets/app.css` — 22,447 bytes
-- `assets/app.js` — 1,118,880 bytes
-- `assets/models/fern_02.glb` — 1,059,376 bytes
-- `assets/models/fir_sapling.glb` — 1,133,632 bytes
-- `assets/models/fir_sapling_lod.glb` — 252,180 bytes
-- `assets/models/grass_bermuda.glb` — 419,840 bytes
-- `assets/models/grass_seed.glb` — 291,836 bytes
-- `assets/models/grass_tall.glb` — 676,076 bytes
-- `assets/models/island_tree_01.glb` — 1,977,144 bytes
-- `assets/models/island_tree_01_lod.glb` — 454,124 bytes
-- `assets/models/island_tree_02.glb` — 1,848,768 bytes
-- `assets/models/island_tree_02_lod.glb` — 432,744 bytes
-- `assets/models/meadow_weeds.glb` — 1,216,328 bytes
-- `assets/models/tree_small_02.glb` — 1,755,376 bytes
-- `assets/models/tree_small_02_lod.glb` — 466,788 bytes
-- `index.html` — 226,603 bytes
+Bench @ locked Q0 Mean-ms holding 60 FPS on the target GPU is the ship
+gate for every visual change. Audit-environment (software GL) numbers do
+not verify FPS or final look; confirm Bench @ Q0 after import.
